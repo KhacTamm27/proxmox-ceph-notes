@@ -31,4 +31,4 @@ ceph osd pool set <pool> pg_autoscale_mode on
 
 Đổi pg_num gây di chuyển dữ liệu, làm vào giờ thấp tải và theo dõi ceph -s. Khoảng 100 PG mỗi OSD là mức tham khảo.
 
-<!-- từ khóa: ceph pg number too many pgs per osd too few autoscale pg_num pool -->
+<!-- từ khóa: ceph pg number too many pgs per osd too few autoscale pg_num pool pg_num pgp_num POOL_PG_NUM_NOT_POWER_OF_TWO POOL_TOO_FEW_PGS POOL_TOO_MANY_PGS TOO_MANY_PGS power of two -->

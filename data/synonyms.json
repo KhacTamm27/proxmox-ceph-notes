@@ -9,7 +9,7 @@
   ["mất", "lost", "missing"],
   ["down", "sập", "chết", "offline", "rớt", "dead"],
   ["crash", "crashed", "panic", "kernel panic", "sập"],
-  ["hỏng", "fail", "failed", "failure", "broken", "faulty"],
+  ["hỏng", "fail", "failed", "failure", "broken", "faulty", "lỗi", "thất bại", "error", "errors", "không được"],
   ["xóa", "xoá", "gỡ", "gỡ bỏ", "remove", "delete", "destroy", "purge", "rm"],
   ["thêm", "tạo", "add", "create", "join", "new"],
   ["thay", "thay thế", "replace", "swap"],

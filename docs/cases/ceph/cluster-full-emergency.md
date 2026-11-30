@@ -51,4 +51,4 @@ Nâng ngưỡng full chỉ là mượn thêm vài phần trăm, OSD chạm 100% 
 - [Netdata: Ceph OSD_FULL](https://www.netdata.cloud/guides/ceph/ceph-osd-full/)
 - [Netdata: backfill_toofull](https://www.netdata.cloud/guides/ceph/ceph-backfill-toofull/)
 
-<!-- từ khóa: ceph full osd_full cluster đầy không ghi được backfill_toofull recovery toofull đầy khẩn cấp gc snapshot -->
+<!-- từ khóa: ceph full osd_full cluster đầy không ghi được backfill_toofull recovery toofull đầy khẩn cấp gc snapshot OSD_FULL PG_BACKFILL_FULL PG_RECOVERY_FULL backfill_toofull không ghi được -->

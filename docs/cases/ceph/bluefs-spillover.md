@@ -44,4 +44,4 @@ Mức khuyến nghị block.db phụ thuộc workload và thường được tí
 - [Netdata: Ceph BlueStore DB spillover](https://www.netdata.cloud/guides/ceph/ceph-bluestore-db-spillover/)
 - [Red Hat: BlueFS spillover warning](https://access.redhat.com/node/4820151)
 
-<!-- từ khóa: ceph bluefs spillover db wal ssd nvme hdd metadata tràn rocksdb chậm cảnh báo bluestore -->
+<!-- từ khóa: ceph bluefs spillover db wal ssd nvme hdd metadata tràn rocksdb chậm cảnh báo bluestore BLUEFS_SPILLOVER BLUEFS_AVAILABLE_SPACE DB_DEVICE_STALLED_READ_ALERT db device chậm -->

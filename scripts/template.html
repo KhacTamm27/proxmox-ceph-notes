@@ -250,7 +250,7 @@ const ST={plat:'all',grp:'all',sev:'all',q:''};
 const caseText=c=>norm([c.title,c.symptoms,c.tags,c.causes,(CASE_META[c.id]||{}).error_line,(codesOf[c.id]||[]).join(' ')].join(' '));
 const CASE_TEXT=Object.fromEntries(issueCases.map(c=>[c.id,caseText(c)]));
 function caseRow(c,toks){const m=CASE_META[c.id]||{},s=sevOf(c.id);return `<a class="row" href="${hrefOf(c)}"><span class="dot ${s}"></span><div class="rb"><div class="rt">${hl(c.title,toks)}</div><code>${hl(m.error_line||c.symptoms||'',toks)}</code></div><span class="pf">${scopeN(c)}</span><span class="sev ${s}">${SEVN[s]}</span>${ic('chev','s ch')}</a>`}
-function visibleCases(){const toks=toksOf(ST.q);return{toks,list:issueCases.filter(c=>(ST.plat==='all'||c.scope===ST.plat)&&(ST.sev==='all'||sevOf(c.id)===ST.sev)&&(ST.grp==='all'||grpOf(c.id)===ST.grp)&&toks.every(t=>CASE_TEXT[c.id].includes(t)))}}
+function visibleCases(){/* dùng chung bộ tìm với Ctrl K: từ đồng nghĩa, không dấu, khớp một phần, xếp hạng */const toks=toksOf(ST.q);const pool=ST.q.trim()?INDEX.query(ST.q).cases.filter(x=>x.c.kind!=='runbook').map(x=>x.c):issueCases;return{toks,list:pool.filter(c=>(ST.plat==='all'||c.scope===ST.plat)&&(ST.sev==='all'||sevOf(c.id)===ST.sev)&&(ST.grp==='all'||grpOf(c.id)===ST.grp))}}
 function pCases(){
   const gs=[...new Set(issueCases.map(c=>grpOf(c.id)))];
   const side=`<aside class="side"><div class="sl">Nền tảng</div><div id="sidePlat"></div><div class="sl">Thành phần</div><div id="sideGrp"></div></aside>`;
@@ -300,13 +300,13 @@ function scriptHref(s){return(REPO?GH+'/blob/main/docs/':'')+'scripts/'+s.id+'.m
 function pWorkflows(){return `<div class="in lay"><aside class="side"><div class="sl">Loại</div><div id="wType"></div><div class="sl">Chủ đề</div><div id="wGrp"></div></aside><main class="mn">${crumb([['Trang chủ','#home'],['Quy trình']])}<div class="ttl"><h1>Quy trình</h1><span class="tct">${runCases.length} runbook · ${SCRIPTS.length} script</span></div><p class="sub2">Hướng dẫn từng bước cho thao tác có kế hoạch: nâng cấp, bảo trì, di chuyển VM, storage.</p>
 <div class="tool"><div class="fin">${ic('search')}<input id="wfi" value="${esc(SW.q)}" placeholder="Lọc quy trình… (vd: ceph, zfs, esxi, iscsi)" autocomplete="off"></div><div class="chips" id="wChips"></div></div><div id="wList"></div><div class="fempty" id="wempty" hidden><b>Không có quy trình nào khớp.</b></div></main><aside class="rail" id="wRail"></aside></div>`}
 function updWorkflows(){
-  const toks=toksOf(SW.q),match=t=>toks.every(k=>norm(t).includes(k));
-  const rbAll=runCases.filter(c=>{const m=RUNBOOK_META[c.id]||{};return match([c.title,c.goal,c.tags,m.group].join(' '))});
+  const toks=toksOf(SW.q),R=SW.q.trim()?INDEX.query(SW.q):null;
+  const rbAll=R?R.cases.filter(x=>x.c.kind==='runbook').map(x=>x.c):runCases;
   const rbs=rbAll.filter(c=>{const m=RUNBOOK_META[c.id]||{};return(SW.grp==='all'||m.group===SW.grp)&&(SW.risk==='all'||m.risk===SW.risk)&&(!SW.nodt||!hasDt(m))});
   const showRb=SW.type!=='script',showSc=SW.type!=='runbook'&&SW.grp==='all'&&SW.risk==='all'&&!SW.nodt;
-  const scs=showSc?SCRIPTS.filter(s=>match([s.title,s.goal,s.tags,s.file].join(' '))):[];
+  const scs=showSc?(R?R.scripts.map(x=>x.s):SCRIPTS):[];
   const gs={};(showRb?rbs:[]).forEach(c=>{const g=(RUNBOOK_META[c.id]||{}).group||'Khác';(gs[g]=gs[g]||[]).push(c)});
-  const order=[...RB_ORDER.filter(g=>gs[g]),...Object.keys(gs).filter(g=>!RB_ORDER.includes(g))];
+  const order=R?Object.keys(gs):[...RB_ORDER.filter(g=>gs[g]),...Object.keys(gs).filter(g=>!RB_ORDER.includes(g))];/* có câu tìm: nhóm chứa kết quả khớp nhất lên trước */
   let h=order.map(g=>`<section class="grp" id="wg-${esc(g)}"><h3>${ic(RB_ICON[g]||'file','gi')}${esc(g)}<span>${gs[g].length}</span></h3><div class="rgrid">${gs[g].map(c=>{const m=RUNBOOK_META[c.id]||{},r=RISKN[m.risk]||RISKN.tb,st=m.steps||(c.steps||[]).length;return `<a class="rc" href="${hrefOf(c)}"><div class="rch"><span class="rci">${ic(RB_ICON[g]||'file')}</span><span class="rk2 ${r[0]}">${r[1]}</span></div><h4>${esc(c.title)}</h4><p>${esc(c.goal||'')}</p><div class="rcm"><span>${ic('clock','s')}${esc(m.duration||'')}</span><span>${st} bước</span><span class="${hasDt(m)?'dt':''}">Downtime: ${esc(m.downtime||'Không')}</span></div><span class="rgo">Xem quy trình ${ic('arrow','s')}</span></a>`}).join('')}</div></section>`).join('');
   if(scs.length)h+=`<section class="grp" id="wg-scripts"><h3>${ic('term','gi')}Script kiểm tra<span>${scs.length}</span></h3><div class="rows">${scs.map(s=>{const r=scriptRisk(s);return `<a class="scr" href="${scriptHref(s)}" target="_blank" rel="noopener">${ic('file','s')}<code>${esc(s.file)}</code><span class="scd">${esc(s.goal||s.title)}</span>${r?`<span class="rk ${r}">${RKL[r]}</span>`:''}${ic('chev','s ch')}</a>`}).join('')}</div></section>`;
   $('#wList').innerHTML=h;$('#wempty').hidden=!!h;

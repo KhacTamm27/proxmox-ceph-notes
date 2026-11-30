@@ -53,4 +53,4 @@ Dự đoán sức khỏe là tín hiệu để điều tra, không phải bằng
 - [Ceph: Device management and health monitoring](https://docs.ceph.com/en/reef/rados/operations/devices/)
 - [Ceph: Health checks](https://docs.ceph.com/en/reef/rados/operations/health-checks/)
 
-<!-- từ khóa: ceph osd devicehealth device health device_health_toomany disk sắp hỏng disk failure predicted failure SMART health metrics tuổi thọ đĩa out -->
+<!-- từ khóa: ceph osd devicehealth device health device_health_toomany disk sắp hỏng disk failure predicted failure SMART health metrics tuổi thọ đĩa out DEVICE_HEALTH DEVICE_HEALTH_IN_USE DEVICE_HEALTH_TOOMANY ổ sắp hỏng smart -->

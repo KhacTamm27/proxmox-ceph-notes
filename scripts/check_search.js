@@ -54,4 +54,19 @@ for (const t of tests) {
   if (errs.length) { fail++; console.log(`KHÔNG ĐẠT "${t.q}": ${errs.join('; ')}`); }
 }
 console.log(`search: ${tests.length - fail}/${tests.length} câu tìm mẫu đạt`);
+
+// Bộ đo khả năng tìm case (data/search_eval.json): [câu tìm, id case/runbook cần ra]. Hạng tính trong nhóm Sự cố hoặc Quy trình.
+const evalFile = path.join(ROOT, 'data', 'search_eval.json');
+if (fs.existsSync(evalFile)) {
+  const ev = JSON.parse(fs.readFileSync(evalFile, 'utf8'));
+  let t1 = 0, t3 = 0; const bad = [];
+  for (const [q, id] of ev) {
+    const rb = id.startsWith('rb-'), list = index.query(q).cases.filter(x => (x.c.kind === 'runbook') === rb).map(x => x.c.id);
+    const k = list.indexOf(id) + 1;
+    if (k === 1) t1++; if (k && k <= 3) t3++; else bad.push(`"${q}" → ${id}`);
+  }
+  const p3 = 100 * t3 / ev.length;
+  console.log(`tìm case: ${ev.length} câu, đứng đầu ${(100 * t1 / ev.length).toFixed(0)}%, top 3 ${p3.toFixed(0)}%`);
+  if (p3 < 95) { fail++; console.log('KHÔNG ĐẠT: dưới 95% câu có case đúng trong top 3:', ...bad.slice(0, 15).map(b => '\n  ' + b)); }
+}
 process.exit(fail ? 1 : 0);

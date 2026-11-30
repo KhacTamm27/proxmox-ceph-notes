@@ -34,4 +34,4 @@ ceph osd unset nobackfill
 
 Nên thêm OSD từng chút một, ngoài giờ cao điểm. Khi muốn rebalance nhanh lại thì dùng profile high_recovery_ops hoặc xóa cấu hình đã đặt.
 
-<!-- từ khóa: ceph thêm osd node mới rebalance backfill chậm io client throttle mở rộng -->
+<!-- từ khóa: ceph thêm osd node mới rebalance backfill chậm io client throttle mở rộng backfill ảnh hưởng vm rebalance làm chậm vm misplaced -->

@@ -50,4 +50,4 @@ Hai lệnh ở bước cuối làm mất dữ liệu vĩnh viễn, tài liệu C
 
 - [Ceph docs: Troubleshooting PGs](https://docs.ceph.com/en/reef/rados/troubleshooting/troubleshooting-pg/)
 
-<!-- từ khóa: ceph pg down peering incomplete unfound objects mất dữ liệu osd lost mark_unfound_lost stuck inactive -->
+<!-- từ khóa: ceph pg down peering incomplete unfound objects mất dữ liệu osd lost mark_unfound_lost stuck inactive OBJECT_UNFOUND PG_AVAILABILITY unfound pg down incomplete -->

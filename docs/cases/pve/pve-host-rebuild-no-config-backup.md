@@ -51,4 +51,4 @@ pvesh get /cluster/resources --type vm
 
 Không chạy `pvecm delnode`, xóa `/etc/pve/nodes`, format/zap ổ dữ liệu hoặc copy bằng `mv` các file `*.conf` trước khi biết rõ node nào đang sở hữu VM, trạng thái Ceph và loại storage. Không coi lệnh `pvecm delnode` là thao tác dọn OSD/MON/MGR/MDS. Khi thiếu bản backup cấu hình, dựng lại thông tin network và version từ các node còn sống, switch/IPAM và hồ sơ vận hành; không đưa keyring, chứng chỉ riêng, endpoint hoặc credential vào kho tài liệu. Nếu dữ liệu Ceph trên ổ cũ cần giữ, dừng và dùng quy trình recovery Ceph phù hợp thay vì tạo OSD mới lên ổ đó. Xem thêm [runbook xóa node PVE](../../runbooks/rb-pve-remove-node.md).
 
-<!-- từ khóa: proxmox pve host node hỏng disk boot cài lại reinstall không có backup config mất cấu hình network ceph osd mon mgr mds rebuild cluster -->
+<!-- từ khóa: proxmox pve host node hỏng disk boot cài lại reinstall không có backup config mất cấu hình network ceph osd mon mgr mds rebuild cluster cài lại node proxmox reinstall node dựng lại node -->

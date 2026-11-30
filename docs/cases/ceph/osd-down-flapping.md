@@ -55,4 +55,4 @@ ceph osd unset noout
 
 Đĩa lỗi thật (SMART xấu, I/O error lặp lại) thì thay đĩa, đừng restart mãi. Đừng out nhiều OSD cùng lúc khi cluster đang không khỏe.
 
-<!-- từ khóa: ceph osd down flapping rớt osd heartbeat -->
+<!-- từ khóa: ceph osd down flapping rớt osd heartbeat osd lên xuống liên tục up down liên tục osds down OSD_DOWN -->

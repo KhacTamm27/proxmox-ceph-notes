@@ -66,4 +66,4 @@ Không bỏ qua phiên bản trung gian (Proxmox khuyến nghị lên Reef trư�
 - [Proxmox wiki: Ceph Reef to Squid](https://pve.proxmox.com/wiki/Ceph_Reef_to_Squid)
 - [Proxmox wiki: Ceph Quincy to Reef](https://pve.proxmox.com/wiki/Ceph_Quincy_to_Reef)
 
-<!-- từ khóa: ceph upgrade nâng cấp reef squid quincy mon mgr osd require-osd-release noout proxmox ceph.list repository -->
+<!-- từ khóa: ceph upgrade nâng cấp reef squid quincy mon mgr osd require-osd-release noout proxmox ceph.list repository OSD_UPGRADE_FINISHED require_osd_release nâng cấp ceph -->

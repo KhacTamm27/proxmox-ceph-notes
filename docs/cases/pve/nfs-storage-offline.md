@@ -39,4 +39,4 @@ timeout 20 pvesm status
 
 Storage NFS treo có thể kéo theo pvestatd treo làm node hiện dấu hỏi (xem case dấu hỏi). Nhớ umount thư mục thử sau khi kiểm tra.
 
-<!-- từ khóa: nfs storage offline không mount showmount exportfs nfs-common firewall proxmox không thêm được nas -->
+<!-- từ khóa: nfs storage offline không mount showmount exportfs nfs-common firewall proxmox không thêm được nas nfs treo nfs bị treo nfs không phản hồi stale file handle -->

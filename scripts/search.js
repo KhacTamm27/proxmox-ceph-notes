@@ -3,7 +3,7 @@
 (function(root){
 const N=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 const words=s=>N(s).split(/[^a-z0-9]+/).filter(Boolean);
-const STOPWORDS=new Set(['bi','la','toi','dang','gap','loi','cua','can','gi','the','nao','lam','sao','cho','voi','mot','nhung','cac','va','tren','duoc','khong','kiem','tra','xem','tim','theo','co','thi','roi','khi','ve','check','checking','is','a','an','for','to','my','it','i','have','got','getting','please','how','of','in','on']);
+const STOPWORDS=new Set(['bi','la','toi','dang','gap','cua','can','gi','the','nao','lam','sao','cho','voi','mot','nhung','cac','va','tren','duoc','khong','kiem','tra','xem','tim','theo','co','thi','roi','khi','ve','check','checking','is','a','an','for','to','my','it','i','have','got','getting','please','how','of','in','on','bao','sao','huong','dan','giup','minh','nhu','nhe','a','oi','vay','ve']);
 
 function createSearch(synGroups){
   const labels=new Map();
@@ -41,19 +41,25 @@ function createSearch(synGroups){
     if(alt.length===3)return s.includes(' '+alt);
     return s.includes(alt);
   }
-  // Trả 0 nếu có ý không khớp; ngược lại cộng điểm theo trường khớp tốt nhất của từng ý.
-  function score(doc,terms){
-    if(!terms.length)return 0;
-    let total=0;
+  // Ý chỉ là con số ("1", "3 osds") không bắt buộc khớp: người dùng hay gõ số lượng thực tế.
+  const soft=t=>/^\d+$/.test(t.raw);
+  // Trả 0 nếu có ý bắt buộc không khớp; ngược lại cộng điểm theo trường khớp tốt nhất của từng ý.
+  // partial=true: cho phép thiếu ý (câu tự nhiên dài), trả {score, matched, need} để xếp sau kết quả khớp đủ.
+  function score(doc,terms,partial){
+    if(!terms.length)return partial?{score:0,matched:0,need:0}:0;
+    let total=0,matched=0,need=0;
     for(const t of terms){
       let best=0;
       for(const f of doc)for(const a of t.alts){
         if(hit(f.s,a,a!==t.raw)){const v=f.w*(a===t.raw?1:0.8);if(v>best)best=v}
       }
-      if(!best)return 0;
-      total+=best;
+      if(!soft(t))need++;
+      if(best){total+=best;if(!soft(t))matched++}
+      else if(!soft(t)&&!partial)return 0;
     }
-    return total;
+    // Thưởng khi cả cụm (từ 2 ý) xuất hiện liền nhau trong một trường: "migration failed" trong tags của đúng case.
+    if(terms.length>=2){const ph=' '+terms.map(t=>t.raw).join(' ')+' ';let pb=0;for(const f of doc)if(f.s.includes(ph)&&f.w>pb)pb=f.w;total+=pb}
+    return partial?{score:total,matched,need}:total;
   }
   // Triage: đếm số ý khớp nguyên từ (cho phép gõ đảo 2 ký tự liền nhau với từ dài từ 4 ký tự).
   function transposed(a,b){
@@ -111,6 +117,15 @@ function createIndex(engine,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES=[],TOPICS={},LABEL
     [(l.steps||[]).flatMap(s=>s.cmds||[]).join(' ')+' bài học hướng dẫn triển khai lộ trình',1]])})));
   const rank=(list,terms,min)=>list.map(x=>({...x,score:engine.score(x.doc,terms)})).filter(x=>x.score>(min||0))
     .sort((a,b)=>b.score-a.score||(a.index||0)-(b.index||0));
+  // Câu dài (từ 3 ý bắt buộc): thêm kết quả khớp phần lớn ý (>= 60%), điểm giảm một nửa, luôn đứng sau kết quả khớp đủ.
+  function rankLoose(list,terms,min){
+    const full=rank(list,terms,min),need=terms.filter(t=>!/^\d+$/.test(t.raw)).length;
+    if(need<3||full.length>=5)return full;
+    const got=new Set(full.map(x=>x.index)),floor=Math.ceil(need*0.6);
+    const extra=list.filter(x=>!got.has(x.index)).map(x=>{const r=engine.score(x.doc,terms,true);return{...x,score:r.score*0.5,partial:true,matched:r.matched}})
+      .filter(x=>x.matched>=floor&&x.score>(min||0)).sort((a,b)=>b.matched-a.matched||b.score-a.score);
+    return full.concat(extra);
+  }
   // Một lệnh có thể nằm ở nhiều nhóm (B18 gom lại lệnh của nhóm khác): kết quả chỉ hiện một lần, kèm các nhóm còn lại.
   function dedupe(list){
     const seen=new Map(),out=[];
@@ -124,11 +139,11 @@ function createIndex(engine,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES=[],TOPICS={},LABEL
     const hits=rank(commands.filter(inTopic),terms);
     const triage=terms.length<2?[]:TRIAGE.map(item=>({item,score:engine.triageHits(item.title+' '+item.aliases,terms)}))
       .filter(h=>h.score>=2).sort((a,b)=>b.score-a.score);
-    return {terms,commandHits:hits,commands:dedupe(hits),cases:rank(cases.filter(inTopic),terms),
+    return {terms,commandHits:hits,commands:dedupe(hits),cases:rankLoose(cases.filter(inTopic),terms),
       scripts:rank(scripts.filter(inTopic),terms),
       // Bài viết dài: chỉ khớp trong thân Markdown (trọng số 1) thì là nhiễu, cần mỗi ý trung bình chạm trường mạnh hơn.
       guides:rank(guides.filter(inTopic),terms,terms.length*1.5),
-      lessons:rank(lessons.filter(inTopic),terms,terms.length*1.5),triage};
+      lessons:rankLoose(lessons.filter(inTopic),terms,terms.length*1.5),triage};
   }
   return {commands,cases,scripts,guides,lessons,query};
 }

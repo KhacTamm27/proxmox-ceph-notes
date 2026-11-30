@@ -40,4 +40,4 @@ openssl x509 -enddate -noout -in /etc/nginx/<domain>.crt
 
 Các bước kiểm tra chi tiết từng chặng (lấy ticket, đặt cookie, URL chuẩn, đọc F12) nằm trong runbook gỡ lỗi console. Cấu hình proxy chuẩn nằm trong runbook Nginx proxy console.
 
-<!-- từ khóa: console proxy nginx novnc không kết nối màn hình đen 401 403 404 502 websocket vncwebsocket 101 ticket pveauthcookie portal remote console lỗi -->
+<!-- từ khóa: console proxy nginx novnc không kết nối màn hình đen 401 403 404 502 websocket vncwebsocket 101 ticket pveauthcookie portal remote console lỗi remote console không vào được console không kết nối novnc lỗi -->

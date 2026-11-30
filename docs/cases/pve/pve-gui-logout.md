@@ -38,4 +38,4 @@ systemctl restart pveproxy pvedaemon
 
 Thử trình duyệt ẩn danh hoặc xóa cookie PVEAuthCookie để loại trừ lỗi phía client. Nếu truy cập qua reverse proxy hoặc VIP thì kiểm tra thêm giờ và timeout trên lớp đó.
 
-<!-- từ khóa: proxmox gui web logout đăng xuất session ticket pveproxy không đăng nhập lệch giờ invalid permission denied 401 login -->
+<!-- từ khóa: proxmox gui web logout đăng xuất session ticket pveproxy không đăng nhập lệch giờ invalid permission denied 401 login login failed please try again đăng nhập thất bại sai mật khẩu bị đá ra không vào được web không vào được 8006 gui không truy cập được -->

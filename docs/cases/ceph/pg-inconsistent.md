@@ -39,4 +39,4 @@ ceph -w
 
 Xác định bản lỗi trước khi repair. Nếu cùng một OSD báo lỗi lặp lại thì đĩa đang hỏng, nên thay đĩa thay vì repair liên tục.
 
-<!-- từ khóa: ceph pg inconsistent scrub error hỏng dữ liệu repair -->
+<!-- từ khóa: ceph pg inconsistent scrub error hỏng dữ liệu repair sửa pg inconsistent pg lỗi dữ liệu OSD_SCRUB_ERRORS PG_DAMAGED OSD_TOO_MANY_REPAIRS -->

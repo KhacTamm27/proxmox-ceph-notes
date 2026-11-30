@@ -40,4 +40,4 @@ Output user info có thể chứa Secret Key dạng rõ. Chỉ người được
 
 - [Ceph docs: radosgw-admin](https://docs.ceph.com/en/reef/man/8/radosgw-admin/)
 
-<!-- từ khóa: ceph rgw s3 xem lại access key secret key credentials thông tin đăng nhập user mất key -->
+<!-- từ khóa: ceph rgw s3 xem lại access key secret key credentials thông tin đăng nhập user mất key quên access key quên secret key lấy lại key s3 -->

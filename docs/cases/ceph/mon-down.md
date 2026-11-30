@@ -39,4 +39,4 @@ systemctl restart ceph-mon@<id>
 
 Cần đa số MON (2/3 hoặc 3/5) mới có quorum. Tuyệt đối không xóa thư mục store của MON khi chưa chắc còn đủ MON khác khỏe.
 
-<!-- từ khóa: ceph mon down quorum mất quorum ceph -s treo monitor đầy disk -->
+<!-- từ khóa: ceph mon down quorum mất quorum ceph -s treo monitor đầy disk MON_DOWN mon down ceph -s treo -->

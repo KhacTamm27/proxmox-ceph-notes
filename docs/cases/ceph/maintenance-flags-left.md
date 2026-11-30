@@ -37,4 +37,4 @@ ceph -w
 
 Nên chỉ bỏ cờ khi đã chắc mọi OSD up/in. Bỏ cờ xong recovery và backfill sẽ chạy dồn nên có thể ảnh hưởng IO, tham khảo case thêm OSD làm chậm production để giảm tải. Ghi checklist đặt cờ và bỏ cờ vào quy trình bảo trì.
 
-<!-- từ khóa: ceph flags còn sót quên gỡ noout nobackfill norecover norebalance noscrub nodeep-scrub health warn flag(s) set unset bảo trì -->
+<!-- từ khóa: ceph flags còn sót quên gỡ noout nobackfill norecover norebalance noscrub nodeep-scrub health warn flag(s) set unset bảo trì OSDMAP_FLAGS noout flag set quên unset cờ -->

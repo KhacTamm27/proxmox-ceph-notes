@@ -2,7 +2,7 @@
  {
   "id": "osd-down-flapping",
   "title": "OSD down hoặc up/down liên tục (flapping)",
-  "tags": "ceph osd down flapping rớt osd heartbeat",
+  "tags": "ceph osd down flapping rớt osd heartbeat osd lên xuống liên tục up down liên tục osds down OSD_DOWN",
   "topics": [
    "ceph"
   ],
@@ -59,7 +59,7 @@
  {
   "id": "pg-inconsistent",
   "title": "PG inconsistent / scrub errors",
-  "tags": "ceph pg inconsistent scrub error hỏng dữ liệu repair",
+  "tags": "ceph pg inconsistent scrub error hỏng dữ liệu repair sửa pg inconsistent pg lỗi dữ liệu OSD_SCRUB_ERRORS PG_DAMAGED OSD_TOO_MANY_REPAIRS",
   "topics": [
    "ceph"
   ],
@@ -143,7 +143,7 @@
  {
   "id": "pve-quorum-lost",
   "title": "Cluster Proxmox mất quorum",
-  "tags": "proxmox pve quorum mất quorum corosync cluster not ready read-only không start vm split brain expected votes",
+  "tags": "proxmox pve quorum mất quorum corosync cluster not ready read-only không start vm split brain expected votes /etc/pve chỉ đọc read-only không sửa được cấu hình permission denied etc pve",
   "topics": [
    "cluster"
   ],
@@ -244,7 +244,7 @@
  {
   "id": "nearfull-full",
   "title": "Ceph nearfull / full / pool đầy",
-  "tags": "ceph nearfull full đầy disk dung lượng backfillfull osd đầy",
+  "tags": "ceph nearfull full đầy disk dung lượng backfillfull osd đầy osd nearfull pool nearfull ceph sắp đầy gần đầy OSD_NEARFULL POOL_NEARFULL POOL_FULL OSD_BACKFILLFULL",
   "topics": [
    "ceph"
   ],
@@ -291,7 +291,7 @@
  {
   "id": "slow-ops",
   "title": "Slow ops / blocked requests (Ceph chậm, IO bị chặn)",
-  "tags": "ceph slow ops blocked requests chậm treo latency io osd db rocksdb metadata bluefs spillover compact for",
+  "tags": "ceph slow ops blocked requests chậm treo latency io osd db rocksdb metadata bluefs spillover compact for ceph chậm vm đơ vm chậm io chậm SLOW_OPS BLUESTORE_SLOW_OP_ALERT",
   "topics": [
    "ceph"
   ],
@@ -410,7 +410,7 @@
   "id": "osd-device-health-warning",
   "scope": "ceph",
   "title": "Ceph cảnh báo OSD device có nguy cơ hỏng",
-  "tags": "ceph osd devicehealth device health device_health_toomany disk sắp hỏng disk failure predicted failure SMART health metrics tuổi thọ đĩa out",
+  "tags": "ceph osd devicehealth device health device_health_toomany disk sắp hỏng disk failure predicted failure SMART health metrics tuổi thọ đĩa out DEVICE_HEALTH DEVICE_HEALTH_IN_USE DEVICE_HEALTH_TOOMANY ổ sắp hỏng smart",
   "topics": [
    "ceph",
    "host"
@@ -600,7 +600,7 @@
  {
   "id": "rgw-503",
   "title": "RGW/S3 trả 503 hoặc timeout, upload lỗi",
-  "tags": "rgw s3 503 timeout upload lỗi radosgw không phản hồi bucket",
+  "tags": "rgw s3 503 timeout upload lỗi radosgw không phản hồi bucket slow down slowdown 503 SlowDown",
   "topics": [
    "rgw"
   ],
@@ -642,7 +642,7 @@
  {
   "id": "mon-down",
   "title": "MON down, ceph -s treo hoặc mất quorum Ceph",
-  "tags": "ceph mon down quorum mất quorum ceph -s treo monitor đầy disk",
+  "tags": "ceph mon down quorum mất quorum ceph -s treo monitor đầy disk MON_DOWN mon down ceph -s treo",
   "topics": [
    "ceph"
   ],
@@ -723,7 +723,7 @@
  {
   "id": "pve-gui-logout",
   "title": "GUI Proxmox bị đăng xuất liên tục hoặc không đăng nhập được",
-  "tags": "proxmox gui web logout đăng xuất session ticket pveproxy không đăng nhập lệch giờ invalid permission denied 401 login",
+  "tags": "proxmox gui web logout đăng xuất session ticket pveproxy không đăng nhập lệch giờ invalid permission denied 401 login login failed please try again đăng nhập thất bại sai mật khẩu bị đá ra không vào được web không vào được 8006 gui không truy cập được",
   "topics": [
    "access"
   ],
@@ -763,7 +763,7 @@
  {
   "id": "pve-disk-full",
   "title": "Node Proxmox đầy ổ root, dịch vụ lỗi",
-  "tags": "proxmox đầy ổ root disk full log journal /var/log no space left on device hết dung lượng",
+  "tags": "proxmox đầy ổ root disk full log journal /var/log no space left on device hết dung lượng ổ hệ điều hành đầy ổ os đầy root đầy /var/log đầy",
   "topics": [
    "host",
    "storage"
@@ -931,7 +931,7 @@
   "id": "pg-count",
   "scope": "ceph",
   "title": "Cảnh báo too many / too few PGs, chỉnh pg_num",
-  "tags": "ceph pg number too many pgs per osd too few autoscale pg_num pool",
+  "tags": "ceph pg number too many pgs per osd too few autoscale pg_num pool pg_num pgp_num POOL_PG_NUM_NOT_POWER_OF_TWO POOL_TOO_FEW_PGS POOL_TOO_MANY_PGS TOO_MANY_PGS power of two",
   "topics": [
    "ceph"
   ],
@@ -964,7 +964,7 @@
   "id": "network-mtu",
   "scope": "ceph",
   "title": "Mạng Ceph: MTU không khớp, nghẽn hoặc rớt gói",
-  "tags": "ceph mạng network mtu jumbo rớt gói heartbeat slow ops osd flapping switch bond",
+  "tags": "ceph mạng network mtu jumbo rớt gói heartbeat slow ops osd flapping switch bond jumbo frame mtu 9000 rớt gói lớn OSD_SLOW_PING_TIME_FRONT OSD_SLOW_PING_TIME_BACK slow heartbeat",
   "topics": [
    "ceph",
    "network"
@@ -1172,7 +1172,7 @@
   "id": "rgw-view-s3-keys",
   "scope": "ceph",
   "title": "Xem lại Access Key và Secret Key của user S3",
-  "tags": "ceph rgw s3 xem lại access key secret key credentials thông tin đăng nhập user mất key",
+  "tags": "ceph rgw s3 xem lại access key secret key credentials thông tin đăng nhập user mất key quên access key quên secret key lấy lại key s3",
   "topics": [
    "rgw"
   ],
@@ -1216,7 +1216,7 @@
   "id": "add-osd-throttle",
   "scope": "ceph",
   "title": "Thêm OSD hoặc node mới làm chậm production",
-  "tags": "ceph thêm osd node mới rebalance backfill chậm io client throttle mở rộng",
+  "tags": "ceph thêm osd node mới rebalance backfill chậm io client throttle mở rộng backfill ảnh hưởng vm rebalance làm chậm vm misplaced",
   "topics": [
    "ceph"
   ],
@@ -1252,7 +1252,7 @@
   "id": "migrate-fail",
   "scope": "pve",
   "title": "Migrate VM thất bại",
-  "tags": "proxmox migrate vm thất bại live migration lỗi local disk cpu cdrom iso storage aborted không được",
+  "tags": "proxmox migrate vm thất bại live migration lỗi local disk cpu cdrom iso storage aborted không được migrate lỗi migration failed không migrate được migrate thất bại migrate treo migrate kẹt đứng ở phần trăm",
   "topics": [
    "vm",
    "upgrade"
@@ -1293,7 +1293,7 @@
   "id": "vm-wont-start",
   "scope": "pve",
   "title": "VM không start được",
-  "tags": "proxmox vm không start khởi động lỗi timeout quota storage không đủ ram qm start failed kvm exit code task error bật được chạy",
+  "tags": "proxmox vm không start khởi động lỗi timeout quota storage không đủ ram qm start failed kvm exit code task error bật được chạy vm không bật được qm start failed vm không start start failed",
   "topics": [
    "vm"
   ],
@@ -1339,7 +1339,7 @@
   "id": "pvestatd-unknown",
   "scope": "pve",
   "title": "Node hoặc VM hiện dấu hỏi (unknown), GUI không cập nhật",
-  "tags": "proxmox unknown dấu hỏi pvestatd gui không cập nhật storage nfs treo node xám",
+  "tags": "proxmox unknown dấu hỏi pvestatd gui không cập nhật storage nfs treo node xám dấu chấm hỏi dấu hỏi xám unknown storage hiện dấu hỏi",
   "topics": [
    "cluster",
    "monitor"
@@ -1414,7 +1414,7 @@
   "id": "backup-fail",
   "scope": "pve",
   "title": "Backup vzdump lỗi hoặc treo",
-  "tags": "proxmox backup vzdump lỗi treo guest agent freeze storage đầy pbs lock fs-freeze job errors thất bại",
+  "tags": "proxmox backup vzdump lỗi treo guest agent freeze storage đầy pbs lock fs-freeze job errors thất bại vzdump failed backup lỗi backup thất bại job backup error",
   "topics": [
    "backup"
   ],
@@ -1500,7 +1500,7 @@
   "id": "pg-down-incomplete",
   "scope": "ceph",
   "title": "PG down, peering kẹt hoặc unfound objects (mất nhiều OSD)",
-  "tags": "ceph pg down peering incomplete unfound objects mất dữ liệu osd lost mark_unfound_lost stuck inactive",
+  "tags": "ceph pg down peering incomplete unfound objects mất dữ liệu osd lost mark_unfound_lost stuck inactive OBJECT_UNFOUND PG_AVAILABILITY unfound pg down incomplete",
   "topics": [
    "ceph"
   ],
@@ -1554,7 +1554,7 @@
   "id": "bluefs-spillover",
   "scope": "ceph",
   "title": "BLUEFS_SPILLOVER: metadata RocksDB tràn sang đĩa chậm",
-  "tags": "ceph bluefs spillover db wal ssd nvme hdd metadata tràn rocksdb chậm cảnh báo bluestore",
+  "tags": "ceph bluefs spillover db wal ssd nvme hdd metadata tràn rocksdb chậm cảnh báo bluestore BLUEFS_SPILLOVER BLUEFS_AVAILABLE_SPACE DB_DEVICE_STALLED_READ_ALERT db device chậm",
   "topics": [
    "ceph"
   ],
@@ -1608,7 +1608,7 @@
   "id": "cluster-full-emergency",
   "scope": "ceph",
   "title": "Cluster đầy khẩn cấp: ghi bị chặn (OSD_FULL), backfill_toofull",
-  "tags": "ceph full osd_full cluster đầy không ghi được backfill_toofull recovery toofull đầy khẩn cấp gc snapshot",
+  "tags": "ceph full osd_full cluster đầy không ghi được backfill_toofull recovery toofull đầy khẩn cấp gc snapshot OSD_FULL PG_BACKFILL_FULL PG_RECOVERY_FULL backfill_toofull không ghi được",
   "topics": [
    "ceph"
   ],
@@ -1720,7 +1720,7 @@
   "id": "ceph-upgrade-pve",
   "scope": "ceph",
   "title": "Nâng cấp Ceph trên Proxmox (ví dụ Reef lên Squid)",
-  "tags": "ceph upgrade nâng cấp reef squid quincy mon mgr osd require-osd-release noout proxmox ceph.list repository",
+  "tags": "ceph upgrade nâng cấp reef squid quincy mon mgr osd require-osd-release noout proxmox ceph.list repository OSD_UPGRADE_FINISHED require_osd_release nâng cấp ceph",
   "topics": [
    "ceph",
    "upgrade"
@@ -2015,7 +2015,7 @@
   "id": "node-dead-recovery",
   "scope": "pve",
   "title": "Một node chết hẳn (hỏng phần cứng): khôi phục dịch vụ",
-  "tags": "proxmox node chết hỏng phần cứng khôi phục vm không ha move config qemu-server ceph degraded mất node",
+  "tags": "proxmox node chết hỏng phần cứng khôi phục vm không ha move config qemu-server ceph degraded mất node server hỏng phần cứng node chết hẳn chuyển vm sang node khác",
   "topics": [
    "cluster",
    "host"
@@ -2062,7 +2062,7 @@
   "id": "maintenance-flags-left",
   "scope": "ceph",
   "title": "Cờ bảo trì Ceph còn sót sau bảo trì (noout, noscrub, norecover...)",
-  "tags": "ceph flags còn sót quên gỡ noout nobackfill norecover norebalance noscrub nodeep-scrub health warn flag(s) set unset bảo trì",
+  "tags": "ceph flags còn sót quên gỡ noout nobackfill norecover norebalance noscrub nodeep-scrub health warn flag(s) set unset bảo trì OSDMAP_FLAGS noout flag set quên unset cờ",
   "topics": [
    "ceph"
   ],
@@ -2136,7 +2136,7 @@
   "id": "cephfs-mds-restart",
   "scope": "ceph",
   "title": "CephFS: MDS failover khi restart hoặc nâng cấp (max_mds lớn hơn 1)",
-  "tags": "ceph cephfs mds failover restart nâng cấp max_mds standby active rank ceph fs status",
+  "tags": "ceph cephfs mds failover restart nâng cấp max_mds standby active rank ceph fs status MDS_INSUFFICIENT_STANDBY FS_DEGRADED MDS_ALL_DOWN mds failover mds chậm MDS_SLOW_REQUEST cephfs chậm",
   "topics": [
    "ceph",
    "upgrade"
@@ -2651,7 +2651,7 @@
   "kind": "runbook",
   "scope": "pve",
   "title": "NAS NFS làm storage dùng chung cho cluster Proxmox",
-  "tags": "runbook nas nfs storage dùng chung exports nfs-kernel-server showmount mount share qcow2",
+  "tags": "runbook nas nfs storage dùng chung exports nfs-kernel-server showmount mount share qcow2 thêm nfs storage add nfs mount nfs vào proxmox",
   "topics": [
    "storage"
   ],
@@ -2733,7 +2733,7 @@
   "scope": "pve",
   "kind": "case",
   "title": "Storage NFS offline hoặc không thêm được vào Proxmox",
-  "tags": "nfs storage offline không mount showmount exportfs nfs-common firewall proxmox không thêm được nas",
+  "tags": "nfs storage offline không mount showmount exportfs nfs-common firewall proxmox không thêm được nas nfs treo nfs bị treo nfs không phản hồi stale file handle",
   "topics": [
    "storage"
   ],
@@ -2990,7 +2990,7 @@
   "scope": "pve",
   "kind": "case",
   "title": "Console VM qua proxy không kết nối (màn hình đen, 401, 403, 404, 502, WebSocket đứt)",
-  "tags": "console proxy nginx novnc không kết nối màn hình đen 401 403 404 502 websocket vncwebsocket 101 ticket pveauthcookie portal remote console lỗi",
+  "tags": "console proxy nginx novnc không kết nối màn hình đen 401 403 404 502 websocket vncwebsocket 101 ticket pveauthcookie portal remote console lỗi remote console không vào được console không kết nối novnc lỗi",
   "topics": [
    "access"
   ],
@@ -3035,7 +3035,7 @@
   "scope": "pve",
   "kind": "case",
   "title": "PVE host hỏng đĩa boot, không có backup cấu hình: kiểm kê và dựng lại node",
-  "tags": "proxmox pve host node hỏng disk boot cài lại reinstall không có backup config mất cấu hình network ceph osd mon mgr mds rebuild cluster",
+  "tags": "proxmox pve host node hỏng disk boot cài lại reinstall không có backup config mất cấu hình network ceph osd mon mgr mds rebuild cluster cài lại node proxmox reinstall node dựng lại node",
   "topics": [
    "host",
    "cluster"

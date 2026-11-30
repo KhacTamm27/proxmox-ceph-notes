@@ -44,4 +44,4 @@ ceph osd set noout
 
 Không bao giờ chạy cùng một VM ở hai node: hai bản cùng ghi vào một đĩa sẽ hỏng dữ liệu. Tắt hẳn node chết (rút nguồn, IPMI power off) trước khi chuyển cấu hình. Sau khi node mới vào lại, theo case xóa node hỏng và join lại cùng tên.
 
-<!-- từ khóa: proxmox node chết hỏng phần cứng khôi phục vm không ha move config qemu-server ceph degraded mất node -->
+<!-- từ khóa: proxmox node chết hỏng phần cứng khôi phục vm không ha move config qemu-server ceph degraded mất node server hỏng phần cứng node chết hẳn chuyển vm sang node khác -->

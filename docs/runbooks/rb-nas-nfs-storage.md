@@ -40,4 +40,4 @@ pvesm status
 
 chmod 777 và no_root_squash trong ghi chú gốc tiện cho lab nhưng quá rộng cho production, nên giới hạn quyền thư mục và dải mạng. NFS treo thường làm pvestatd treo theo (xem case dấu hỏi unknown).
 
-<!-- từ khóa: runbook nas nfs storage dùng chung exports nfs-kernel-server showmount mount share qcow2 -->
+<!-- từ khóa: runbook nas nfs storage dùng chung exports nfs-kernel-server showmount mount share qcow2 thêm nfs storage add nfs mount nfs vào proxmox -->

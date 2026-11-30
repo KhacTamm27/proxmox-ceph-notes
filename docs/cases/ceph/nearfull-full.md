@@ -45,4 +45,4 @@ ceph osd set-full-ratio 0.95
 
 Không nâng ngưỡng full quá cao. Khi OSD chạm 100% có thể không khởi động được. Cluster nên giữ dưới khoảng 80% dung lượng.
 
-<!-- từ khóa: ceph nearfull full đầy disk dung lượng backfillfull osd đầy -->
+<!-- từ khóa: ceph nearfull full đầy disk dung lượng backfillfull osd đầy osd nearfull pool nearfull ceph sắp đầy gần đầy OSD_NEARFULL POOL_NEARFULL POOL_FULL OSD_BACKFILLFULL -->

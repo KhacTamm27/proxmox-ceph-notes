@@ -39,4 +39,4 @@ ceph fs set <fsname> max_mds 2
 
 Nếu vận hành giữ nguyên max_mds = 2 trong nâng cấp (như ghi chú gốc), vẫn chấp nhận failover ngắn khi restart từng node nhưng phải kiểm tra ceph -s và ceph fs status sau mỗi lần restart. Làm từng node một.
 
-<!-- từ khóa: ceph cephfs mds failover restart nâng cấp max_mds standby active rank ceph fs status -->
+<!-- từ khóa: ceph cephfs mds failover restart nâng cấp max_mds standby active rank ceph fs status MDS_INSUFFICIENT_STANDBY FS_DEGRADED MDS_ALL_DOWN mds failover mds chậm MDS_SLOW_REQUEST cephfs chậm -->

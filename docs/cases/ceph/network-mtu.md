@@ -38,4 +38,4 @@ ceph osd perf
 
 MTU phải đồng nhất trên toàn đường đi: NIC, bond, bridge, VLAN và switch. Nếu ping -M do báo "message too long" thì có điểm nào đó MTU nhỏ hơn.
 
-<!-- từ khóa: ceph mạng network mtu jumbo rớt gói heartbeat slow ops osd flapping switch bond -->
+<!-- từ khóa: ceph mạng network mtu jumbo rớt gói heartbeat slow ops osd flapping switch bond jumbo frame mtu 9000 rớt gói lớn OSD_SLOW_PING_TIME_FRONT OSD_SLOW_PING_TIME_BACK slow heartbeat -->

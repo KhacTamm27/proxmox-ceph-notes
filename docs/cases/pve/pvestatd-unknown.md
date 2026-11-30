@@ -31,4 +31,4 @@ systemctl restart pvestatd
 
 Nếu pvesm status hoặc df bị treo thì storage từ xa đang lỗi, xử lý mount hoặc mạng tới storage đó mới là gốc. Restart pvestatd chỉ là tạm thời.
 
-<!-- từ khóa: proxmox unknown dấu hỏi pvestatd gui không cập nhật storage nfs treo node xám -->
+<!-- từ khóa: proxmox unknown dấu hỏi pvestatd gui không cập nhật storage nfs treo node xám dấu chấm hỏi dấu hỏi xám unknown storage hiện dấu hỏi -->

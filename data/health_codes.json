@@ -29,25 +29,92 @@
   "desc": "Monitor cấp vé dịch vụ loại cũ",
   "case_id": "clustertamm-su-co-2026-11"
  },
+ "BLUEFS_AVAILABLE_SPACE": {
+  "severity": "Cảnh báo",
+  "desc": "BlueFS sắp hết chỗ cho metadata",
+  "case_id": "bluefs-spillover"
+ },
+ "BLUEFS_SPILLOVER": {
+  "severity": "Cảnh báo",
+  "desc": "Metadata RocksDB tràn từ DB device sang đĩa chậm",
+  "case_id": "bluefs-spillover"
+ },
+ "BLUESTORE_FRAGMENTATION": {
+  "severity": "Hướng dẫn",
+  "desc": "Không gian trống của BlueStore bị phân mảnh"
+ },
  "BLUESTORE_SLOW_OP_ALERT": {
   "severity": "Cảnh báo",
   "desc": "OSD có thao tác BlueStore chậm",
   "case_id": "slow-ops"
+ },
+ "DB_DEVICE_STALLED_READ_ALERT": {
+  "severity": "Cảnh báo",
+  "desc": "Đọc trên DB device của BlueFS bị treo lâu",
+  "case_id": "bluefs-spillover"
  },
  "DEVICE_HEALTH": {
   "severity": "Cảnh báo",
   "desc": "Thiết bị dự báo sắp hỏng",
   "case_id": "osd-device-health-warning"
  },
+ "DEVICE_HEALTH_IN_USE": {
+  "severity": "Cảnh báo",
+  "desc": "Thiết bị sắp hỏng vẫn đang chứa dữ liệu",
+  "case_id": "osd-device-health-warning"
+ },
+ "DEVICE_HEALTH_TOOMANY": {
+  "severity": "Cảnh báo",
+  "desc": "Quá nhiều thiết bị dự báo sắp hỏng",
+  "case_id": "osd-device-health-warning"
+ },
+ "FS_DEGRADED": {
+  "severity": "Nghiêm trọng",
+  "desc": "CephFS degraded, thiếu MDS rank",
+  "case_id": "cephfs-mds-restart"
+ },
  "LARGE_OMAP_OBJECTS": {
   "severity": "Hướng dẫn",
   "desc": "Object omap lớn (thường bucket index RGW)",
   "case_id": "large-omap"
  },
+ "MDS_ALL_DOWN": {
+  "severity": "Nghiêm trọng",
+  "desc": "Không còn MDS nào chạy",
+  "case_id": "cephfs-mds-restart"
+ },
+ "MDS_INSUFFICIENT_STANDBY": {
+  "severity": "Cảnh báo",
+  "desc": "Thiếu MDS standby",
+  "case_id": "cephfs-mds-restart"
+ },
+ "MDS_SLOW_REQUEST": {
+  "severity": "Cảnh báo",
+  "desc": "Request tới MDS bị chậm",
+  "case_id": "cephfs-mds-restart"
+ },
+ "MGR_DOWN": {
+  "severity": "Nghiêm trọng",
+  "desc": "Không có MGR nào active"
+ },
+ "MGR_MODULE_ERROR": {
+  "severity": "Cảnh báo",
+  "desc": "Một module MGR bị lỗi"
+ },
  "MON_CLOCK_SKEW": {
   "severity": "Cảnh báo",
   "desc": "Lệch giờ giữa các monitor",
   "case_id": "clock-skew"
+ },
+ "MON_DISK_BIG": {
+  "severity": "Cảnh báo",
+  "desc": "Store của monitor phình lớn",
+  "case_id": "mon-down"
+ },
+ "MON_DISK_CRIT": {
+  "severity": "Nghiêm trọng",
+  "desc": "Ổ chứa dữ liệu monitor gần hết chỗ",
+  "case_id": "pve-disk-full"
  },
  "MON_DISK_LOW": {
   "severity": "Cảnh báo",
@@ -58,6 +125,15 @@
   "severity": "Nghiêm trọng",
   "desc": "Có monitor ngoài quorum",
   "case_id": "mon-down"
+ },
+ "MON_MSGR2_NOT_ENABLED": {
+  "severity": "Hướng dẫn",
+  "desc": "Monitor chưa bật giao thức msgr2"
+ },
+ "OBJECT_UNFOUND": {
+  "severity": "Nghiêm trọng",
+  "desc": "Có object không tìm thấy bản nào",
+  "case_id": "pg-down-incomplete"
  },
  "OSDMAP_FLAGS": {
   "severity": "Cảnh báo",
@@ -79,9 +155,19 @@
   "desc": "OSD đầy, cụm ngừng ghi",
   "case_id": "cluster-full-emergency"
  },
+ "OSD_HOST_DOWN": {
+  "severity": "Nghiêm trọng",
+  "desc": "Cả một host OSD down",
+  "case_id": "node-dead-recovery"
+ },
  "OSD_NEARFULL": {
   "severity": "Cảnh báo",
   "desc": "OSD gần đầy",
+  "case_id": "nearfull-full"
+ },
+ "OSD_OUT_OF_ORDER_FULL": {
+  "severity": "Cảnh báo",
+  "desc": "Ngưỡng nearfull/backfillfull/full đặt sai thứ tự",
   "case_id": "nearfull-full"
  },
  "OSD_SCRUB_ERRORS": {
@@ -89,10 +175,35 @@
   "desc": "Scrub phát hiện lỗi dữ liệu",
   "case_id": "pg-inconsistent"
  },
+ "OSD_SLOW_PING_TIME_BACK": {
+  "severity": "Cảnh báo",
+  "desc": "Ping giữa OSD qua mạng cluster chậm",
+  "case_id": "network-mtu"
+ },
+ "OSD_SLOW_PING_TIME_FRONT": {
+  "severity": "Cảnh báo",
+  "desc": "Ping giữa OSD qua mạng public chậm",
+  "case_id": "network-mtu"
+ },
+ "OSD_TOO_MANY_REPAIRS": {
+  "severity": "Cảnh báo",
+  "desc": "OSD phải sửa đọc lỗi quá nhiều lần",
+  "case_id": "pg-inconsistent"
+ },
+ "OSD_UPGRADE_FINISHED": {
+  "severity": "Cảnh báo",
+  "desc": "OSD đã nâng cấp nhưng chưa chốt require-osd-release",
+  "case_id": "ceph-upgrade-pve"
+ },
  "PG_AVAILABILITY": {
   "severity": "Nghiêm trọng",
   "desc": "PG inactive, dữ liệu không truy cập được",
   "case_id": "pg-down-incomplete"
+ },
+ "PG_BACKFILL_FULL": {
+  "severity": "Cảnh báo",
+  "desc": "PG không backfill được vì OSD đích quá đầy",
+  "case_id": "cluster-full-emergency"
  },
  "PG_DAMAGED": {
   "severity": "Nghiêm trọng",
@@ -114,15 +225,62 @@
   "desc": "PG chưa scrub đúng hạn",
   "case_id": "deep-scrub-late"
  },
+ "PG_RECOVERY_FULL": {
+  "severity": "Nghiêm trọng",
+  "desc": "PG không recovery được vì OSD đầy",
+  "case_id": "cluster-full-emergency"
+ },
+ "PG_SLOW_SNAP_TRIMMING": {
+  "severity": "Cảnh báo",
+  "desc": "Dọn snapshot (snaptrim) bị chậm"
+ },
+ "POOL_APP_NOT_ENABLED": {
+  "severity": "Hướng dẫn",
+  "desc": "Pool chưa gắn application (rbd, cephfs, rgw)"
+ },
+ "POOL_FULL": {
+  "severity": "Nghiêm trọng",
+  "desc": "Pool đầy hoặc chạm quota, ngừng ghi",
+  "case_id": "nearfull-full"
+ },
  "POOL_NEARFULL": {
   "severity": "Cảnh báo",
   "desc": "Pool gần đầy",
   "case_id": "nearfull-full"
  },
+ "POOL_NO_REDUNDANCY": {
+  "severity": "Cảnh báo",
+  "desc": "Pool có size 1, không có bản sao",
+  "case_id": "pg-degraded-recovery"
+ },
+ "POOL_PG_NUM_NOT_POWER_OF_TWO": {
+  "severity": "Hướng dẫn",
+  "desc": "pg_num không phải lũy thừa của 2",
+  "case_id": "pg-count"
+ },
+ "POOL_TARGET_SIZE_BYTES_OVERCOMMITTED": {
+  "severity": "Cảnh báo",
+  "desc": "Tổng target_size các pool vượt dung lượng cluster",
+  "case_id": "pg-count"
+ },
+ "POOL_TOO_FEW_PGS": {
+  "severity": "Hướng dẫn",
+  "desc": "Pool có quá ít PG",
+  "case_id": "pg-count"
+ },
+ "POOL_TOO_MANY_PGS": {
+  "severity": "Hướng dẫn",
+  "desc": "Pool có quá nhiều PG",
+  "case_id": "pg-count"
+ },
  "RECENT_CRASH": {
   "severity": "Cảnh báo",
   "desc": "Daemon crash gần đây",
   "case_id": "osd-wont-start"
+ },
+ "RECENT_MGR_MODULE_CRASH": {
+  "severity": "Cảnh báo",
+  "desc": "Module MGR crash gần đây"
  },
  "SLOW_OPS": {
   "severity": "Cảnh báo",
