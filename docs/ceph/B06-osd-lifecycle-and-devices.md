@@ -1,6 +1,6 @@
 # B6 · Vòng đời OSD và thiết bị
 
-[← Mục lục](../../README.md) · Ceph · 15 lệnh · tên gốc: OSD lifecycle and devices
+[← Mục lục](../../README.md) · Ceph · 18 lệnh · tên gốc: OSD lifecycle and devices
 
 Ký hiệu: `[chỉ đọc]` chỉ xem trạng thái, không thay đổi hệ thống; `⚠ NGUY HIỂM` phá hủy hoặc ảnh hưởng dịch vụ; không ghi chú gì là lệnh có thay đổi cấu hình hoặc trạng thái, đọc kỹ trước khi chạy.
 
@@ -28,6 +28,18 @@ ceph-volume lvm create --data /dev/<dev>
 # Kích hoạt lại các OSD sau reboot | Activate OSDs after reboot
 # từ khóa: osd không lên sau reboot activate
 ceph-volume lvm activate --all
+
+# Chuẩn bị OSD với device class tùy chọn (GUI chỉ có hdd/ssd/nvme); sau đó activate | Prepare OSD with custom device class
+# từ khóa: osd device class tùy chọn prepare ceph-volume
+ceph-volume lvm prepare --bluestore --data /dev/<dev> --crush-device-class <class>
+
+# Kích hoạt OSD đã prepare | Activate a prepared OSD
+# từ khóa: osd activate ceph-volume
+ceph-volume lvm activate --bluestore <osd-id> <osd-fsid>
+
+# OSD mới vào với weight 0, tự tăng dần bằng crush reweight để kiểm soát rebalance | New OSDs join with weight 0
+# từ khóa: thêm osd weight 0 rebalance từ từ
+ceph config set osd osd_crush_initial_weight 0
 ```
 
 ## Thay thế (Replace)

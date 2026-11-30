@@ -15,9 +15,10 @@ ceph -s
 ceph pg stat
 ```
 
-2. Giảm tải backfill và ưu tiên client
+2. Giảm tải backfill và ưu tiên client. Từ Quincy (mClock mặc định) chỉ đổi profile là đủ; osd_max_backfills chỉ có hiệu lực khi đã bật osd_mclock_override_recovery_settings
 
 ```bash
+ceph config set osd osd_mclock_override_recovery_settings true
 ceph config set osd osd_max_backfills 1
 ceph config set osd osd_mclock_profile high_client_ops
 ```

@@ -1,6 +1,6 @@
 # A7 · HA và replication
 
-[← Mục lục](../../README.md) · Proxmox host · 14 lệnh · tên gốc: High availability and replication
+[← Mục lục](../../README.md) · Proxmox host · 19 lệnh · tên gốc: High availability and replication
 
 Ký hiệu: `[chỉ đọc]` chỉ xem trạng thái, không thay đổi hệ thống; `⚠ NGUY HIỂM` phá hủy hoặc ảnh hưởng dịch vụ; không ghi chú gì là lệnh có thay đổi cấu hình hoặc trạng thái, đọc kỹ trước khi chạy.
 
@@ -37,9 +37,21 @@ ha-manager remove vm:<vmid>
 ## Nhóm (Groups)
 
 ```bash
-# Tạo nhóm HA (PVE 8) | Create HA group (PVE 8)
+# Tạo nhóm HA (chỉ PVE 8; PVE 9 đã thay bằng HA rules) | Create HA group (PVE 8 only; PVE 9 uses rules)
 # từ khóa: ha group nhóm ưu tiên node
 ha-manager groupadd <group> --nodes node1:2,node2:1
+
+# Rule ưu tiên/giới hạn VM chạy trên các node (PVE 9, thay HA group) | Node affinity rule (PVE 9)
+# từ khóa: ha rule affinity node group pve9 ưu tiên node
+ha-manager rules add node-affinity <rule> --resources vm:<vmid> --nodes <node1>,<node2>
+
+# Rule tách hai VM ra hai node khác nhau (PVE 9), ví dụ hai web/DC dự phòng | Keep VMs apart (PVE 9)
+# từ khóa: ha anti affinity tách vm keep separate pve9
+ha-manager rules add resource-affinity <rule> --affinity negative --resources vm:<vmid1>,vm:<vmid2>
+
+# [chỉ đọc] Xem các HA rule đã khai báo (PVE 9) | List HA rules (PVE 9)
+# từ khóa: ha rule affinity xem
+ha-manager rules config
 ```
 
 ## Di chuyển (Move)
@@ -57,13 +69,21 @@ ha-manager relocate vm:<vmid> <node>
 ## Bảo trì (Maintenance)
 
 ```bash
-# Bật chế độ bảo trì node (PVE 8.2 trở lên) | Maintenance mode (PVE 8.2+)
+# Bật chế độ bảo trì node, HA tự dời VM đi (PVE 7.3 trở lên) | Maintenance mode (PVE 7.3+)
 # từ khóa: bảo trì maintenance node ha
 ha-manager crm-command node-maintenance enable <node>
 
 # Tắt chế độ bảo trì node | Leave maintenance mode
 # từ khóa: kết thúc bảo trì maintenance
 ha-manager crm-command node-maintenance disable <node>
+
+# Tạm vô hiệu HA toàn cluster, giữ nguyên trạng thái dịch vụ (PVE 9), dùng khi bảo trì switch/mạng | Disarm HA cluster-wide (PVE 9)
+# từ khóa: ha disarm freeze bảo trì toàn cluster fencing
+ha-manager crm-command disarm-ha freeze
+
+# Bật lại HA sau khi disarm (PVE 9) | Re-arm HA (PVE 9)
+# từ khóa: ha arm bật lại sau bảo trì
+ha-manager crm-command arm-ha
 ```
 
 ## Dịch vụ (Services)

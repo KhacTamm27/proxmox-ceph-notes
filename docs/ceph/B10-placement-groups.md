@@ -106,6 +106,7 @@ ceph osd rm-pg-upmap-items <pgid>
 
 - [PG degraded / undersized, recovery chậm](../cases/ceph/pg-degraded-recovery.md)
 - [Thêm OSD hoặc node mới làm chậm production](../cases/ceph/add-osd-throttle.md)
+- [Nâng cấp Ceph Quincy 17.2.8 → Reef 18.2.8 → Squid 19.2.4 trên PVE 8.4 (3 node, có CephFS)](../runbooks/rb-ceph-upgrade-quincy-reef-squid.md)
 - [PG down, peering kẹt hoặc unfound objects (mất nhiều OSD)](../cases/ceph/pg-down-incomplete.md)
 - [PG inconsistent / scrub errors](../cases/ceph/pg-inconsistent.md)
 - [Large omap objects (thường do bucket index RGW)](../cases/ceph/large-omap.md)

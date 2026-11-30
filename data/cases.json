@@ -319,8 +319,9 @@
     ]
    },
    {
-    "t": "Nếu recovery hoặc scrub đang chiếm tải: giảm tải và ưu tiên client",
+    "t": "Nếu recovery hoặc scrub đang chiếm tải: giảm tải và ưu tiên client. Từ Quincy (mClock mặc định) chỉ đổi profile là đủ; osd_max_backfills chỉ có hiệu lực khi đã bật osd_mclock_override_recovery_settings",
     "cmds": [
+     "ceph config set osd osd_mclock_override_recovery_settings true",
      "ceph config set osd osd_max_backfills 1",
      "ceph config set osd osd_mclock_profile high_client_ops",
      "ceph osd set noscrub"
@@ -1230,8 +1231,9 @@
     ]
    },
    {
-    "t": "Giảm tải backfill và ưu tiên client",
+    "t": "Giảm tải backfill và ưu tiên client. Từ Quincy (mClock mặc định) chỉ đổi profile là đủ; osd_max_backfills chỉ có hiệu lực khi đã bật osd_mclock_override_recovery_settings",
     "cmds": [
+     "ceph config set osd osd_mclock_override_recovery_settings true",
      "ceph config set osd osd_max_backfills 1",
      "ceph config set osd osd_mclock_profile high_client_ops"
     ]
@@ -2223,7 +2225,7 @@
    "upgrade"
   ],
   "goal": "Nâng Ceph hai bước liên tiếp (Quincy lên Reef, rồi Reef lên Squid) trên cluster 3 node hyper-converged (mỗi node có MON, MGR, OSD, MDS), PVE giữ nguyên 8.4. Ghi chú gốc dừng ở PVE 8.4 + Squid 19.2.4; bước tiếp theo là pve8to9.",
-  "prereq": "ceph -s = HEALTH_OK, toàn bộ OSD up/in, quorum MON đủ 3/3. Degraded phải về 0 mới nâng cấp; scrub, deep-scrub, backfilling chỉ cần theo dõi và ghi baseline (không bắt buộc dừng) miễn là không HEALTH_ERR và tốc độ ổn định. Ghi lại rank MDS nào đang active ở node nào để dự đoán failover. Làm tuần tự Node1 rồi Node2 rồi Node3, không nâng hai node cùng lúc.",
+  "prereq": "ceph -s = HEALTH_OK, toàn bộ OSD up/in, quorum MON đủ 3/3. Degraded phải về 0 mới nâng cấp; scrub, deep-scrub, backfilling chỉ cần theo dõi và ghi baseline (không bắt buộc dừng) miễn là không HEALTH_ERR và tốc độ ổn định. Ghi lại rank MDS nào đang active ở node nào để dự đoán failover. Cài gói mới trên mọi node trước, rồi restart dịch vụ theo thứ tự MON → MGR → OSD → MDS; OSD làm từng node một và chờ active+clean giữa các node.",
   "steps": [
    {
     "t": "Kiểm tra trạng thái trước khi bắt đầu (chạy một lần, từ node bất kỳ)",
@@ -2255,35 +2257,33 @@
     ]
    },
    {
-    "t": "Maintain Ceph (chỉ một lần, áp dụng toàn cluster): đặt 6 cờ noout / nobackfill / norecover / norebalance / noscrub / nodeep-scrub (xem runbook bảo trì production)",
+    "t": "Đặt cờ cho đợt nâng cấp (một lần, toàn cluster): noout để OSD đang restart không bị đánh dấu out; noscrub/nodeep-scrub (không bắt buộc) để giảm tải. KHÔNG đặt norecover/nobackfill/norebalance khi nâng cấp: Ceph cần tự recovery phần dữ liệu ghi trong lúc OSD restart trước khi sang node kế tiếp (hướng dẫn nâng cấp chính thức của Proxmox chỉ đặt noout)",
     "cmds": [
      "ceph osd set noout",
-     "ceph osd set nobackfill",
-     "ceph osd set norecover",
-     "ceph osd set norebalance",
      "ceph osd set noscrub",
      "ceph osd set nodeep-scrub"
     ]
    },
    {
-    "t": "Restart theo đúng thứ tự, từng lệnh kiểm tra ceph -s trước khi đi tiếp. MON trước, quorum phải còn đủ",
+    "t": "Restart MON lần lượt từng node (node này xong, quorum đủ, mới sang node kế). MON trước, quorum phải còn đủ",
     "cmds": [
      "systemctl restart ceph-mon.target",
      "ceph -s"
     ]
    },
    {
-    "t": "Tiếp theo MGR",
+    "t": "Tiếp theo MGR, lần lượt từng node",
     "cmds": [
      "systemctl restart ceph-mgr.target",
      "ceph -s"
     ]
    },
    {
-    "t": "Rồi OSD. Có thể tạm thấy peering hoặc X osds down, đợi 10 đến 15 giây rồi kiểm tra lại, không chạy thêm lệnh khác",
+    "t": "Rồi OSD, MỘT node một lần. Sau khi restart OSD của node đó, chờ mọi PG về active+clean (ceph -s không còn degraded/peering) rồi mới restart OSD node tiếp theo",
     "cmds": [
      "systemctl restart ceph-osd.target",
-     "ceph -s"
+     "ceph -s",
+     "ceph pg stat"
     ]
    },
    {
@@ -2304,13 +2304,10 @@
     ]
    },
    {
-    "t": "Khi cả 3 node xong: chốt phiên bản tối thiểu (bước này theo hướng dẫn Proxmox, ghi chú gốc chưa có), bỏ 6 cờ, theo dõi recovery",
+    "t": "Khi cả 3 node xong: chốt phiên bản tối thiểu (theo hướng dẫn Proxmox), bỏ các cờ đã đặt, kiểm tra phiên bản",
     "cmds": [
      "ceph osd require-osd-release reef",
      "ceph osd unset noout",
-     "ceph osd unset nobackfill",
-     "ceph osd unset norecover",
-     "ceph osd unset norebalance",
      "ceph osd unset noscrub",
      "ceph osd unset nodeep-scrub",
      "ceph versions"
@@ -2333,7 +2330,7 @@
     ]
    }
   ],
-  "notes": "Điều kiện đạt mỗi bước: HEALTH_OK và ceph versions cho mon/mgr/osd/mds đều đúng phiên bản mới. Trạng thái đạt được: PVE 8.4 + Ceph Squid 19.2.4. Bước kế tiếp là nâng PVE 8 lên 9 (pve8to9) khi Ceph đã ở Squid. Xem thêm case nâng cấp Ceph (có nguồn Proxmox wiki) và case MDS."
+  "notes": "Điều kiện đạt mỗi bước: HEALTH_OK và ceph versions cho mon/mgr/osd/mds đều đúng phiên bản mới. Trạng thái đạt được: PVE 8.4 + Ceph Squid 19.2.4. Bước kế tiếp là nâng PVE 8 lên 9 (pve8to9) khi Ceph đã ở Squid. Xem thêm case nâng cấp Ceph (có nguồn Proxmox wiki) và case MDS. Lưu ý: bản ghi chú gốc đặt cả 6 cờ bảo trì; với norecover/nobackfill, PG không thể về active+clean giữa các node nên khi restart node thứ hai, một số object chỉ còn một bản mới nhất. Bộ 6 cờ chỉ dùng cho bảo trì một node trong thời gian ngắn (runbook bảo trì production)."
  },
  {
   "id": "rb-prod-maintenance",
@@ -2412,7 +2409,7 @@
     ]
    }
   ],
-  "notes": "Quên bỏ cờ sau bảo trì là lỗi hay gặp, xem case cờ bảo trì còn sót. Ngoài ra cần đủ RAM dự phòng (N+1) để các VM của một node chết vẫn chạy được trên node còn lại."
+  "notes": "Quên bỏ cờ sau bảo trì là lỗi hay gặp, xem case cờ bảo trì còn sót. Ngoài ra cần đủ RAM dự phòng (N+1) để các VM của một node chết vẫn chạy được trên node còn lại. Bộ 6 cờ (có norecover/nobackfill) chỉ phù hợp bảo trì MỘT node trong thời gian ngắn: khi node lên lại phải bỏ cờ ngay và chờ active+clean, không bảo trì node thứ hai khi cờ còn bật. Bảo trì có kế hoạch một node: có thể dùng ha-manager crm-command node-maintenance enable <node> (HA tự dời VM đi và đưa về sau). Từ PVE 9 có thêm ha-manager crm-command disarm-ha freeze / arm-ha để tạm vô hiệu HA cho cả cluster thay cho việc dừng tay pve-ha-lrm/pve-ha-crm."
  },
  {
   "id": "rb-pbs-s3-datastore",
@@ -3711,6 +3708,227 @@
   "markdown": "docs/cases/ceph/clustertamm-su-co-2026-11.md",
   "attachments": [
    "docs/cases/ceph/img/clustertamm-truoc-sau.svg"
+  ]
+ },
+ {
+  "id": "pve-install-no-signal",
+  "scope": "pve",
+  "title": "Cài Proxmox VE qua IPMI/iDRAC/iLO: màn hình đen hoặc NO SIGNAL",
+  "tags": "cài đặt proxmox install iso ipmi idrac ilo supermicro dell hpe màn hình đen no signal treo installer nomodeset kms aspeed matrox mgag200 c6525",
+  "topics": [
+   "host"
+  ],
+  "symptoms": "Chọn Install Proxmox VE xong thì console IPMI/iDRAC đen hẳn hoặc báo NO SIGNAL; server vẫn bật, không có thông báo lỗi.",
+  "causes": "Kernel của bộ cài bật chế độ đồ họa sớm (KMS) và nạp driver card VGA onboard (ASPEED, Matrox G200), đổi độ phân giải làm KVM ảo của IPMI/iDRAC mất tín hiệu. Không phải lỗi ISO hay phần cứng.",
+  "steps": [
+   {
+    "t": "Ở menu GRUB của bộ cài, đưa con trỏ tới dòng Install Proxmox VE (Graphical hoặc Terminal UI), KHÔNG nhấn Enter, nhấn phím e để sửa dòng lệnh boot",
+    "cmds": []
+   },
+   {
+    "t": "Tìm dòng bắt đầu bằng linux ... ro quiet, thay chữ quiet bằng nomodeset. Với Dell C6525 (Matrox G200) thay quiet bằng chuỗi: nomodeset mgag200.modeset=0 video=efifb:off",
+    "cmds": []
+   },
+   {
+    "t": "Nhấn Ctrl+X hoặc F10 để boot với tham số mới; bộ cài hiện lại bình thường, cài như thường lệ",
+    "cmds": []
+   },
+   {
+    "t": "Nếu sau khi cài xong, lần boot đầu cũng đen màn hình console: sửa tương tự ở GRUB của hệ đã cài, rồi thêm nomodeset vào tham số kernel cố định (GRUB hoặc systemd-boot tùy cách boot)",
+    "cmds": [
+     "proxmox-boot-tool status",
+     "cat /proc/cmdline"
+    ]
+   }
+  ],
+  "notes": "nomodeset chỉ tắt chế độ đồ họa sớm, không ảnh hưởng VM. Thông thường chỉ cần cho lúc cài; giữ cố định khi console IPMI tiếp tục mất hình sau khi cài. Với hệ boot ZFS dùng systemd-boot, tham số kernel nằm trong /etc/kernel/cmdline và cần proxmox-boot-tool refresh; với GRUB sửa GRUB_CMDLINE_LINUX_DEFAULT trong /etc/default/grub rồi update-grub.",
+  "refs": [
+   {
+    "t": "Proxmox VE Admin Guide",
+    "u": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html"
+   }
+  ]
+ },
+ {
+  "id": "pve-ssh-hostkey-after-reinstall",
+  "scope": "pve",
+  "title": "Cài lại OS một node: Shell trên GUI và migrate lỗi do SSH host key cũ",
+  "tags": "ssh host key known_hosts remote host identification has changed cài lại os reinstall shell gui migrate lỗi host key verification failed updatecerts",
+  "topics": [
+   "cluster"
+  ],
+  "symptoms": "Sau khi cài lại OS và join lại cùng tên: mở Shell node đó từ GUI node khác lỗi, migrate VM báo Host key verification failed hoặc REMOTE HOST IDENTIFICATION HAS CHANGED.",
+  "causes": "Node mới sinh SSH host key mới nhưng các node khác (và file known_hosts dùng chung của cluster) vẫn giữ key cũ của cùng hostname/IP.",
+  "steps": [
+   {
+    "t": "Trên node vừa join lại: cập nhật chứng chỉ và known_hosts của cluster",
+    "cmds": [
+     "pvecm updatecerts --force"
+    ]
+   },
+   {
+    "t": "Trên từng node khác còn báo lỗi: xóa key cũ của node đó khỏi known_hosts (theo cả hostname và IP)",
+    "cmds": [
+     "ssh-keygen -f /root/.ssh/known_hosts -R <node>",
+     "ssh-keygen -f /root/.ssh/known_hosts -R <ip>"
+    ]
+   },
+   {
+    "t": "SSH thử một lần bằng alias đúng hostname để ghi lại key mới, chấp nhận fingerprint sau khi đối chiếu",
+    "cmds": [
+     "ssh -o HostKeyAlias=<node> root@<ip> true"
+    ]
+   },
+   {
+    "t": "Thử lại Shell trên GUI và migrate một VM thử",
+    "cmds": [
+     "qm migrate <vmid> <node> --online"
+    ]
+   }
+  ],
+  "notes": "Chỉ xóa key khi chắc chắn node đã được cài lại thật; cảnh báo host key thay đổi bất ngờ có thể là dấu hiệu bị giả mạo. Đối chiếu fingerprint qua console IPMI (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub).",
+  "refs": [
+   {
+    "t": "Proxmox VE Admin Guide",
+    "u": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html"
+   }
+  ]
+ },
+ {
+  "id": "rb-pve-config-backup",
+  "kind": "runbook",
+  "scope": "pve",
+  "title": "Backup cấu hình node Proxmox (pmxcfs, network, corosync) trước khi có sự cố",
+  "tags": "backup cấu hình host config pve-cluster config.db /etc/pve corosync network interfaces hosts restore node hỏng đĩa boot",
+  "topics": [
+   "host",
+   "backup"
+  ],
+  "goal": "Có sẵn bản sao cấu hình của từng node để khi hỏng đĩa boot có thể dựng lại đúng hostname, IP, network và đối chiếu cấu hình cluster.",
+  "prereq": "Làm định kỳ và sau mỗi lần đổi network/cluster. Lưu bản backup ra ngoài node (PBS, NAS, máy quản trị), không chỉ trên đĩa boot. File chứa khóa riêng: giữ ở nơi kiểm soát quyền truy cập.",
+  "steps": [
+   {
+    "t": "Tạo thư mục backup có ngày",
+    "cmds": [
+     "mkdir -p /root/cfg-backup-$(date +%F)"
+    ]
+   },
+   {
+    "t": "Lưu cấu hình mạng, hosts và thông tin phiên bản",
+    "cmds": [
+     "cp /etc/network/interfaces /etc/hosts /root/cfg-backup-$(date +%F)/",
+     "pveversion -v > /root/cfg-backup-$(date +%F)/pveversion.txt"
+    ]
+   },
+   {
+    "t": "Lưu cấu hình cluster: thư mục /etc/pve (đọc từ pmxcfs), corosync và cơ sở dữ liệu pmxcfs",
+    "cmds": [
+     "tar -czf /root/cfg-backup-$(date +%F)/etc-pve.tgz -C / etc/pve",
+     "tar -czf /root/cfg-backup-$(date +%F)/corosync.tgz -C / etc/corosync",
+     "tar -czf /root/cfg-backup-$(date +%F)/pve-cluster.tgz -C / var/lib/pve-cluster"
+    ]
+   },
+   {
+    "t": "Lưu SSH của root (khóa, known_hosts)",
+    "cmds": [
+     "tar -czf /root/cfg-backup-$(date +%F)/root-ssh.tgz -C / root/.ssh"
+    ]
+   },
+   {
+    "t": "Chép thư mục backup ra ngoài node và kiểm tra giải nén được",
+    "cmds": [
+     "tar -tzf /root/cfg-backup-$(date +%F)/etc-pve.tgz"
+    ]
+   },
+   {
+    "t": "Khi node hỏng đĩa boot trong cluster: cài lại cùng phiên bản, khôi phục /etc/network/interfaces và /etc/hosts từ backup, rồi join lại cluster theo case dựng lại node (cấu hình /etc/pve sẽ tự đồng bộ về từ cluster). Chỉ khôi phục /var/lib/pve-cluster cho node đơn lẻ, khi pve-cluster đã dừng",
+    "cmds": [
+     "cp /root/interfaces /etc/network/interfaces",
+     "ifreload -a"
+    ]
+   }
+  ],
+  "notes": "config.db của pmxcfs đang được ghi khi dịch vụ chạy; bản tar khi dịch vụ chạy thường dùng được nhưng nên chụp lúc ít thay đổi. Không chép đè /var/lib/pve-cluster lên một node đang là thành viên cluster: cấu hình cluster luôn lấy từ các node còn quorum. /etc/pve/priv chứa khóa riêng và keyring, bảo vệ bản backup như mật khẩu. Proxmox Backup Server (từ PVE 8 có client) có thể backup thư mục cấu hình định kỳ.",
+  "refs": [
+   {
+    "t": "Proxmox VE Admin Guide",
+    "u": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html"
+   }
+  ]
+ },
+ {
+  "id": "rb-ceph-mon-recovery-monmap",
+  "kind": "runbook",
+  "scope": "ceph",
+  "title": "Khôi phục quorum MON Ceph khi chỉ còn 1 MON sống (sửa monmap)",
+  "tags": "ceph mon mất quorum monmap extract inject monmaptool ceph -s treo 2/3 mon chết recovery mon khôi phục",
+  "topics": [
+   "ceph"
+  ],
+  "goal": "Đưa Ceph hoạt động lại khi đa số MON đã hỏng vĩnh viễn (không khởi động lại được) nhưng còn ít nhất một MON có dữ liệu tốt, bằng cách sửa monmap cho MON còn lại tự đủ quorum.",
+  "prereq": "Chỉ làm khi đã chắc các MON kia không thể cứu (đĩa hỏng, node chết hẳn) và đã thử khởi động lại chúng. Có console vào node MON còn sống. Thao tác khó hoàn tác: backup thư mục MON trước. Nếu MỌI MON đều mất dữ liệu, đây không phải quy trình phù hợp (xem ghi chú).",
+  "steps": [
+   {
+    "t": "Xác định MON còn sống và trạng thái của nó qua admin socket (ceph -s thường treo)",
+    "cmds": [
+     "ceph daemon mon.<mon-id> mon_status"
+    ]
+   },
+   {
+    "t": "Dừng MON còn sống và backup nguyên thư mục dữ liệu của nó ra chỗ an toàn",
+    "cmds": [
+     "systemctl stop ceph-mon@<mon-id>",
+     "cp -a /var/lib/ceph/mon/ceph-<mon-id> /root/mon-backup-<mon-id>"
+    ]
+   },
+   {
+    "t": "Xuất monmap hiện tại và xem danh sách MON trong đó",
+    "cmds": [
+     "ceph-mon -i <mon-id> --extract-monmap /tmp/monmap",
+     "monmaptool --print /tmp/monmap"
+    ]
+   },
+   {
+    "t": "Xóa các MON đã chết khỏi monmap (lặp cho từng MON hỏng)",
+    "cmds": [
+     "monmaptool /tmp/monmap --rm <dead-mon-id>"
+    ]
+   },
+   {
+    "t": "Nạp monmap mới vào MON còn sống, trả quyền thư mục cho user ceph rồi khởi động",
+    "cmds": [
+     "ceph-mon -i <mon-id> --inject-monmap /tmp/monmap",
+     "chown -R ceph:ceph /var/lib/ceph/mon/ceph-<mon-id>",
+     "systemctl start ceph-mon@<mon-id>"
+    ]
+   },
+   {
+    "t": "Kiểm tra quorum 1/1 và cluster trả lời; OSD không lên thì restart OSD",
+    "cmds": [
+     "ceph -s",
+     "ceph mon stat",
+     "ceph osd stat"
+    ]
+   },
+   {
+    "t": "Dọn cấu hình MON cũ trong /etc/pve/ceph.conf (mon_host và section [mon.<id>] của MON đã chết), rồi tạo lại MON trên các node khác cho đủ 3",
+    "cmds": [
+     "cat /etc/pve/ceph.conf",
+     "pveceph mon create",
+     "ceph mon stat"
+    ]
+   }
+  ],
+  "notes": "Không chạy trên MON đang có quorum; không inject monmap vào nhiều MON khác nhau với nội dung khác nhau (gây split-brain). Nếu tạo lại MON trên GUI báo đã tồn tại, gỡ MON ma bằng ceph mon remove <id> trước. Khi toàn bộ MON mất dữ liệu nhưng OSD còn nguyên, Ceph có quy trình riêng dựng lại MON store từ OSD (ceph-objectstore-tool --op update-mon-db và ceph-monstore-tool rebuild); quy trình đó dài và rủi ro, làm theo tài liệu Ceph \"Recovery using OSDs\" và chuẩn bị lại keyring MGR/MDS/RGW sau khi khôi phục.",
+  "refs": [
+   {
+    "t": "Ceph docs: Troubleshooting monitors (Removing monitors from an unhealthy cluster)",
+    "u": "https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/"
+   },
+   {
+    "t": "Ceph docs: Monitor store failures, recovery using OSDs",
+    "u": "https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/"
+   }
   ]
  }
 ]

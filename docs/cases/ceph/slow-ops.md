@@ -28,9 +28,10 @@ iostat -x 1
 ethtool -S <if>
 ```
 
-4. Nếu recovery hoặc scrub đang chiếm tải: giảm tải và ưu tiên client
+4. Nếu recovery hoặc scrub đang chiếm tải: giảm tải và ưu tiên client. Từ Quincy (mClock mặc định) chỉ đổi profile là đủ; osd_max_backfills chỉ có hiệu lực khi đã bật osd_mclock_override_recovery_settings
 
 ```bash
+ceph config set osd osd_mclock_override_recovery_settings true
 ceph config set osd osd_max_backfills 1
 ceph config set osd osd_mclock_profile high_client_ops
 ceph osd set noscrub

@@ -643,5 +643,27 @@
       "pvestatd-unknown",
       "ha-no-restart"
     ]
+  },
+  "pve-install-no-signal": {
+    "group": "Khác",
+    "severity": "Hướng dẫn",
+    "error_line": "NO SIGNAL / màn hình đen trên IPMI, iDRAC khi chọn Install Proxmox VE",
+    "applies_to": "Proxmox VE 8, 9",
+    "verified": false,
+    "related": [
+      "pve-host-rebuild-no-config-backup"
+    ]
+  },
+  "pve-ssh-hostkey-after-reinstall": {
+    "group": "Cluster & HA",
+    "severity": "Cảnh báo",
+    "error_line": "Host key verification failed / REMOTE HOST IDENTIFICATION HAS CHANGED",
+    "applies_to": "Proxmox VE 8, 9",
+    "verified": false,
+    "related": [
+      "ghost-node-rejoin",
+      "pve-host-rebuild-no-config-backup",
+      "migrate-fail"
+    ]
   }
 }

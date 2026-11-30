@@ -145,6 +145,7 @@ ceph osd blocklist ls
 - [Bảo trì hoặc reboot một node Proxmox + Ceph](../cases/pve/node-maintenance.md)
 - [Nâng cấp Ceph trên Proxmox (ví dụ Reef lên Squid)](../cases/ceph/ceph-upgrade-pve.md)
 - [Bảo trì production: tắt HA và đặt cờ bảo trì Ceph trước khi tắt node](../runbooks/rb-prod-maintenance.md)
+- [Khôi phục quorum MON Ceph khi chỉ còn 1 MON sống (sửa monmap)](../runbooks/rb-ceph-mon-recovery-monmap.md)
 - [Cảnh báo PG không được scrub / deep-scrub kịp thời](../cases/ceph/deep-scrub-late.md)
 - [Cờ bảo trì Ceph còn sót sau bảo trì (noout, noscrub, norecover...)](../cases/ceph/maintenance-flags-left.md)
 - [Ceph cảnh báo OSD device có nguy cơ hỏng](../cases/ceph/osd-device-health-warning.md)

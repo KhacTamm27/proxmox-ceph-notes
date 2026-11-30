@@ -30,6 +30,14 @@
             {
               "t": "Quorum",
               "d": "Cluster chỉ cho ghi cấu hình khi đa số phiếu còn sống. 3 node chịu được mất 1 node."
+            },
+            {
+              "t": "Mạng migration và backup",
+              "d": "Live migration copy RAM, backup đẩy cả ổ đĩa: hai luồng này rất nặng, nên tách VLAN/đường riêng để không làm nghẽn corosync và dịch vụ."
+            },
+            {
+              "t": "Cổng giữa các node",
+              "d": "Corosync UDP 5405–5412, SSH TCP 22, web TCP 8006, live migration TCP 60000–60050; Ceph MON TCP 3300/6789, OSD/MGR TCP 6800–7568."
             }
           ],
           "model": {
@@ -223,6 +231,12 @@
             },
             {
               "t": "Bật VT-x/AMD-V và VT-d/IOMMU trong BIOS, đồng bộ giờ BIOS về UTC."
+            },
+            {
+              "t": "Trước khi cài: xác nhận switch cho phép đủ VLAN và MTU 9000 trên các cổng Ceph/migration; sau khi cài kiểm tra MTU đầu cuối giữa từng cặp node.",
+              "cmds": [
+                "ping -M do -s 8972 <ip>"
+              ]
             }
           ],
           "params": [
@@ -250,9 +264,31 @@
               "Hostname",
               "pve1.lab.local …",
               "Tên node gần như không đổi được sau khi join cluster."
+            ],
+            [
+              "MTU Ceph/migration",
+              "9000 trên NIC, bond, bridge, VLAN và switch",
+              "Chỉ một điểm 1500 trên đường đi là gây rớt gói lớn; kiểm tra bằng ping -M do -s 8972."
+            ],
+            [
+              "RAM",
+              "Dự trù RAM cho PVE, MON/MGR và ~4 GiB mỗi OSD (osd_memory_target mặc định)",
+              "Tính N+1: hai node còn lại phải gánh được VM của node lớn nhất khi HA chạy."
+            ],
+            [
+              "CPU",
+              "Cùng hãng, cùng đời nếu muốn đặt CPU type host",
+              "Khác đời phải dùng CPU type chung (x86-64-v2-AES) để live migrate."
+            ],
+            [
+              "Mạng backup",
+              "VLAN/đường riêng 10G nếu backup nhiều",
+              "Backup ban đêm dùng chung đường Ceph làm VM chậm."
             ]
           ],
-          "verify": [],
+          "verify": [
+            "ping -M do -s 8972 <ip>"
+          ],
           "faults": [
             {
               "sym": "Cluster chạy được vài hôm thì node liên tục rớt quorum lúc chạy backup.",
@@ -303,6 +339,10 @@
             {
               "t": "Cổng 8006",
               "d": "Giao diện web PVE luôn chạy HTTPS cổng 8006, chứng chỉ tự ký nên trình duyệt sẽ cảnh báo."
+            },
+            {
+              "t": "Ventoy / Virtual Media",
+              "d": "Có thể boot ISO bằng Ventoy hoặc gắn ISO qua Virtual Media của iDRAC/iLO/IPMI thay cho USB."
             }
           ],
           "model": {
@@ -500,6 +540,11 @@
           ],
           "faults": [
             {
+              "sym": "Cài qua IPMI/iDRAC/iLO: chọn Install xong màn hình đen hoặc NO SIGNAL.",
+              "cause": "Kernel bộ cài bật chế độ đồ họa sớm, card VGA onboard (ASPEED, Matrox) làm KVM ảo mất tín hiệu.",
+              "fix": "Ở GRUB bộ cài nhấn e, thay quiet bằng nomodeset (Dell C6525: nomodeset mgag200.modeset=0 video=efifb:off), Ctrl+X để boot."
+            },
+            {
               "sym": "Mở https://ip:8006 báo không kết nối được.",
               "cause": "Chọn nhầm NIC quản trị trong lúc cài, IP nằm trên cổng không cắm dây.",
               "fix": "Sửa bridge-ports của vmbr0 trong /etc/network/interfaces sang đúng NIC rồi chạy ifreload -a."
@@ -522,6 +567,7 @@
             "why": "pveproxy luôn lắng nghe HTTPS cổng 8006."
           },
           "related": [
+            "pve-install-no-signal",
             "pve-host-rebuild-no-config-backup"
           ]
         },
@@ -702,6 +748,19 @@
               ]
             },
             {
+              "t": "Nếu có NTP nội bộ: thêm server vào cấu hình chrony (giữ hoặc thay dòng pool mặc định), rồi khởi động lại chrony và kiểm tra nguồn.",
+              "files": [
+                {
+                  "path": "/etc/chrony/chrony.conf",
+                  "code": "server <ntp-server-1> iburst\nserver <ntp-server-2> iburst"
+                }
+              ],
+              "cmds": [
+                "systemctl restart chrony",
+                "chronyc sources -v"
+              ]
+            },
+            {
               "t": "Kiểm tra hostname phân giải về IP quản trị; sửa /etc/hosts nếu sai.",
               "cmds": [
                 "hostname --ip-address",
@@ -710,6 +769,9 @@
             },
             {
               "t": "Lặp lại trên mọi node trước khi dựng cluster. Các node phải cùng phiên bản PVE."
+            },
+            {
+              "t": "Nếu đã mua subscription: Node → Subscription → Upload Subscription Key, giữ repo enterprise bật thay cho no-subscription."
             }
           ],
           "params": [
@@ -758,7 +820,8 @@
             "why": "PVE dùng IP mà hostname phân giải ra; lệnh này trả đúng IP đó."
           },
           "related": [
-            "clock-skew"
+            "clock-skew",
+            "rb-pve-config-backup"
           ]
         }
       ]
@@ -767,7 +830,7 @@
       "id": "m3",
       "title": "Triển khai cluster",
       "icon": "cluster",
-      "desc": "Tạo cluster, join node, quorum, QDevice và HA.",
+      "desc": "Tạo cluster, join node, quorum, QDevice, HA, live migration và HA rules PVE 9.",
       "lessons": [
         {
           "id": "create-cluster",
@@ -787,6 +850,10 @@
             {
               "t": "Node join phải trống",
               "d": "Node mới không được có VM/CT trùng ID; cấu hình /etc/pve của nó sẽ bị thay bằng của cluster."
+            },
+            {
+              "t": "link1 (corosync dự phòng)",
+              "d": "Corosync dùng được nhiều link. Khai báo thêm link1 ngay khi tạo cluster: mất link0 thì nhịp tim tự chuyển sang link1."
             }
           ],
           "model": {
@@ -927,15 +994,23 @@
           },
           "steps": [
             {
-              "t": "Trên pve1: tạo cluster, link0 là IP corosync của pve1.",
+              "t": "Trước khi tạo: mọi node cùng phiên bản PVE, hostname/IP đúng quy hoạch (sau khi vào cluster không đổi được), giờ đã đồng bộ, các node ping thông nhau trên mạng corosync và mở UDP 5405–5412 nếu có firewall.",
               "cmds": [
-                "pvecm create <cluster-name> --link0 <ip-corosync-pve1>"
+                "pveversion -v",
+                "chronyc tracking",
+                "ping -c 3 <ip-pve1>"
               ]
             },
             {
-              "t": "Trên pve2 và pve3: join vào pve1, link0 là IP corosync của chính node đó. Nhập mật khẩu root của pve1 và xác nhận fingerprint.",
+              "t": "Trên pve1: tạo cluster, link0 là IP corosync của pve1, link1 (dự phòng) thường là IP quản trị.",
               "cmds": [
-                "pvecm add <ip-pve1> --link0 <ip-corosync-local>"
+                "pvecm create <cluster-name> --link0 <ip-corosync-pve1> --link1 <ip-mgmt-pve1>"
+              ]
+            },
+            {
+              "t": "Trên pve2 và pve3: join vào pve1, link0/link1 là IP corosync/quản trị của chính node đó. Nhập mật khẩu root của pve1 và xác nhận fingerprint.",
+              "cmds": [
+                "pvecm add <ip-pve1> --link0 <ip-corosync-local> --link1 <ip-mgmt-local>"
               ]
             },
             {
@@ -964,6 +1039,11 @@
               "Node join",
               "Chưa có VM/CT",
               "Node đã có guest phải backup và xóa trước khi join."
+            ],
+            [
+              "Cổng corosync",
+              "UDP 5405–5412 giữa các node",
+              "Bị chặn thì join treo ở chờ quorum."
             ]
           ],
           "verify": [
@@ -981,12 +1061,18 @@
               "sym": "Join xong GUI báo permission denied, node không thấy nhau.",
               "cause": "Corosync không thông giữa các link0 (sai VLAN, firewall, MTU).",
               "fix": "Kiểm tra ping giữa các IP corosync, corosync-cfgtool -s, xem case Cluster & HA."
+            },
+            {
+              "sym": "Join treo ở 'waiting for quorum' rồi báo timeout.",
+              "cause": "UDP 5405–5412 bị firewall/switch chặn hoặc sai IP link0.",
+              "fix": "Mở cổng, kiểm tra corosync-cfgtool -s trên node đầu; sửa IP link rồi join lại trên node sạch."
             }
           ],
           "related": [
             "pve-quorum-lost",
             "corosync-flapping",
-            "ghost-node-rejoin"
+            "ghost-node-rejoin",
+            "pve-ssh-hostkey-after-reinstall"
           ],
           "quiz": {
             "q": "Cluster 3 node cần bao nhiêu phiếu còn sống để còn quorum?",
@@ -1169,6 +1255,11 @@
               "Vị trí QDevice",
               "Ngoài cluster, nguồn điện khác",
               "Đặt QDevice làm VM trong chính cluster thì vô nghĩa."
+            ],
+            [
+              "Cổng QDevice",
+              "TCP 22 (lúc setup, từ một node) và TCP 5403 (từ mọi node)",
+              "QDevice không cần độ trễ thấp như corosync nhưng phải luôn kết nối được."
             ]
           ],
           "verify": [
@@ -1180,6 +1271,11 @@
               "sym": "Một node tắt, node còn lại không start được VM, GUI báo cluster not ready - no quorum.",
               "cause": "Cluster 2 node không có QDevice.",
               "fix": "Khẩn cấp: pvecm expected 1 trên node còn sống (chỉ khi chắc node kia đã tắt). Lâu dài: thêm QDevice."
+            },
+            {
+              "sym": "pvecm status không thấy dòng Qdevice sau khi setup.",
+              "cause": "Thiếu gói corosync-qdevice trên một node, hoặc TCP 5403 bị chặn.",
+              "fix": "Cài gói trên mọi node, mở 5403, chạy lại pvecm qdevice setup <ip-qdevice> (thêm -f nếu cần ghi đè)."
             }
           ],
           "related": [
@@ -1215,6 +1311,10 @@
             {
               "t": "pve-ha-crm / pve-ha-lrm",
               "d": "CRM quyết định VM chạy ở đâu; LRM trên từng node thực thi lệnh."
+            },
+            {
+              "t": "HA rules (PVE 9)",
+              "d": "PVE 9 bỏ HA group, thay bằng rule: node affinity (VM ưu tiên/chỉ chạy trên node nào) và resource affinity (các VM ở chung hoặc tách node). Xem bài 3.5."
             }
           ],
           "model": {
@@ -1410,6 +1510,13 @@
                 "ha-manager crm-command node-maintenance enable <node>",
                 "ha-manager crm-command node-maintenance disable <node>"
               ]
+            },
+            {
+              "t": "Bảo trì cả cluster (switch lõi, mạng corosync) trên PVE 9: tạm vô hiệu HA bằng disarm (freeze giữ nguyên trạng thái dịch vụ), xong thì arm lại.",
+              "cmds": [
+                "ha-manager crm-command disarm-ha freeze",
+                "ha-manager crm-command arm-ha"
+              ]
             }
           ],
           "params": [
@@ -1425,7 +1532,7 @@
             ],
             [
               "Thời gian failover",
-              "khoảng 1–2 phút",
+              "khoảng 2 phút (phát hiện lỗi, watchdog fence, khởi động lại)",
               "Không phải live, VM khởi động lại từ đầu."
             ]
           ],
@@ -1461,6 +1568,553 @@
             "a": 1,
             "why": "Hai bản VM cùng ghi một đĩa sẽ làm hỏng dữ liệu; fencing loại bỏ khả năng đó."
           }
+        },
+        {
+          "id": "live-migration",
+          "title": "Live migration và chọn CPU type cho VM",
+          "level": "Trung bình",
+          "minutes": 20,
+          "goal": "Di chuyển VM đang chạy giữa các node không gián đoạn, đặt CPU type phù hợp để migrate được giữa các đời CPU khác nhau.",
+          "concepts": [
+            {
+              "t": "Live migration",
+              "d": "Copy RAM của VM sang node đích trong lúc VM vẫn chạy, cuối cùng dừng rất ngắn để chuyển nốt phần thay đổi rồi chạy tiếp ở node đích."
+            },
+            {
+              "t": "Shared storage",
+              "d": "Đĩa nằm trên Ceph/NFS thì chỉ phải chuyển RAM; đĩa local phải copy cả đĩa (--with-local-disks), lâu hơn nhiều."
+            },
+            {
+              "t": "CPU type",
+              "d": "host cho hiệu năng cao nhất nhưng chỉ migrate được giữa CPU giống nhau. x86-64-v2-AES (mặc định PVE 8+) chạy được trên hầu hết CPU Intel/AMD đời mới."
+            }
+          ],
+          "model": {
+            "title": "VM chuyển từ pve1 sang pve2",
+            "view": [
+              720,
+              290
+            ],
+            "nodes": [
+              {
+                "id": "n1",
+                "x": 30,
+                "y": 30,
+                "w": 200,
+                "h": 60,
+                "t": "pve1",
+                "s": "node nguồn",
+                "k": "host"
+              },
+              {
+                "id": "n2",
+                "x": 490,
+                "y": 30,
+                "w": 200,
+                "h": 60,
+                "t": "pve2",
+                "s": "node đích",
+                "k": "host"
+              },
+              {
+                "id": "v1",
+                "x": 45,
+                "y": 120,
+                "w": 170,
+                "h": 46,
+                "t": "VM 100",
+                "s": "đang chạy",
+                "k": "vm",
+                "until": 2
+              },
+              {
+                "id": "v2",
+                "x": 505,
+                "y": 120,
+                "w": 170,
+                "h": 46,
+                "t": "VM 100",
+                "s": "chạy tiếp ở pve2",
+                "k": "vm",
+                "from": 2
+              },
+              {
+                "id": "mg",
+                "x": 265,
+                "y": 40,
+                "w": 190,
+                "h": 44,
+                "t": "Mạng migration",
+                "s": "10G",
+                "k": "store"
+              },
+              {
+                "id": "st",
+                "x": 230,
+                "y": 222,
+                "w": 260,
+                "h": 52,
+                "t": "Ceph RBD",
+                "s": "đĩa VM dùng chung",
+                "k": "ceph"
+              }
+            ],
+            "links": [
+              {
+                "id": "a",
+                "a": "n1",
+                "b": "mg",
+                "k": "store"
+              },
+              {
+                "id": "b",
+                "a": "mg",
+                "b": "n2",
+                "k": "store"
+              },
+              {
+                "id": "c",
+                "a": "v1",
+                "b": "st",
+                "k": "ceph",
+                "until": 2
+              },
+              {
+                "id": "d",
+                "a": "v2",
+                "b": "st",
+                "k": "ceph",
+                "from": 2
+              },
+              {
+                "id": "e",
+                "a": "n1",
+                "b": "v1",
+                "until": 2
+              },
+              {
+                "id": "f",
+                "a": "n2",
+                "b": "v2",
+                "from": 2
+              }
+            ],
+            "steps": [
+              {
+                "t": "VM chạy trên pve1",
+                "d": "Đĩa nằm trên Ceph nên pve2 cũng đọc được.",
+                "on": [
+                  "n1",
+                  "v1",
+                  "st"
+                ],
+                "flow": [
+                  "c",
+                  "e"
+                ]
+              },
+              {
+                "t": "Copy RAM",
+                "d": "qm migrate --online: RAM được chép qua mạng migration, lặp lại cho phần vừa thay đổi; VM vẫn phục vụ.",
+                "on": [
+                  "n1",
+                  "mg",
+                  "n2",
+                  "v1"
+                ],
+                "flow": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "t": "Chuyển xong",
+                "d": "Dừng VM vài chục ms để chuyển phần cuối, VM chạy tiếp ở pve2, vẫn dùng cùng đĩa trên Ceph.",
+                "on": [
+                  "n2",
+                  "v2",
+                  "st"
+                ],
+                "flow": [
+                  "d",
+                  "f"
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "t": "Kiểm tra CPU type của VM và CPU các node.",
+              "cmds": [
+                "qm config <vmid>",
+                "lscpu"
+              ]
+            },
+            {
+              "t": "Node khác đời/hãng: đặt CPU type chung cho VM (cần tắt/bật lại VM để có hiệu lực).",
+              "cmds": [
+                "qm set <vmid> --cpu x86-64-v2-AES"
+              ]
+            },
+            {
+              "t": "Chọn mạng migration: Datacenter → Options → Migration Settings (Network = dải 10G, Type = secure)."
+            },
+            {
+              "t": "Gỡ ISO khỏi CD-ROM và thiết bị passthrough (nếu có), rồi migrate.",
+              "cmds": [
+                "qm migrate <vmid> <node> --online"
+              ]
+            },
+            {
+              "t": "VM đang trong HA: migrate qua ha-manager để HA biết vị trí mới.",
+              "cmds": [
+                "ha-manager migrate vm:<vmid> <node>"
+              ]
+            }
+          ],
+          "params": [
+            [
+              "CPU type",
+              "x86-64-v2-AES (hoặc host nếu mọi node giống hệt)",
+              "host + node khác đời: migrate lỗi hoặc VM treo sau khi sang."
+            ],
+            [
+              "Đĩa",
+              "Ceph RBD / NFS",
+              "Đĩa local cần --with-local-disks và rất lâu."
+            ],
+            [
+              "Migration network",
+              "Dải 10G riêng",
+              "Mặc định đi qua mạng quản trị."
+            ]
+          ],
+          "verify": [
+            "qm status <vmid> --verbose",
+            "ha-manager status"
+          ],
+          "faults": [
+            {
+              "sym": "Migrate báo can't migrate local disk / local cdrom.",
+              "cause": "VM còn ISO trên storage local hoặc đĩa local.",
+              "fix": "Gỡ ISO, hoặc dùng --with-local-disks."
+            },
+            {
+              "sym": "VM sang node mới thì treo hoặc kernel panic.",
+              "cause": "CPU type host giữa hai CPU khác đời.",
+              "fix": "Đổi CPU type chung, tắt/bật VM rồi migrate lại."
+            }
+          ],
+          "related": [
+            "migrate-fail"
+          ],
+          "quiz": {
+            "q": "Cluster có node Intel và node AMD. CPU type nào để live migrate được?",
+            "opts": [
+              "host",
+              "x86-64-v2-AES",
+              "Không thể migrate",
+              "max"
+            ],
+            "a": 1,
+            "why": "x86-64-v2-AES chỉ dùng tập lệnh chung mà cả hai bên đều có."
+          }
+        },
+        {
+          "id": "ha-rules-pve9",
+          "title": "HA trên PVE 9: affinity rules, CRS và disarm",
+          "level": "Nâng cao",
+          "minutes": 30,
+          "goal": "Dùng HA rules để giữ hai VM dự phòng ở hai node khác nhau, chọn chế độ CRS, và tạm vô hiệu HA đúng cách khi bảo trì cả cluster.",
+          "concepts": [
+            {
+              "t": "Node affinity",
+              "d": "VM ưu tiên (hoặc chỉ được, nếu strict) chạy trên danh sách node. Thay cho HA group của PVE 8; group cũ tự chuyển thành rule khi nâng cấp."
+            },
+            {
+              "t": "Resource affinity",
+              "d": "positive: các VM luôn ở chung một node. negative: các VM phải ở các node khác nhau (hay dùng cho cặp web, DC, DB dự phòng)."
+            },
+            {
+              "t": "CRS",
+              "d": "Bộ chọn node cho HA: basic (đếm số VM), static-load (theo CPU/RAM cấp), dynamic-load (theo tải thực, đang tech preview) và tùy chọn tự cân bằng tải."
+            },
+            {
+              "t": "Disarm HA",
+              "d": "disarm-ha freeze giữ nguyên trạng thái dịch vụ và không fence khi bảo trì mạng/switch cả cluster; arm-ha bật lại."
+            }
+          ],
+          "model": {
+            "title": "Rule tách hai VM web",
+            "view": [
+              720,
+              300
+            ],
+            "nodes": [
+              {
+                "id": "n1",
+                "x": 20,
+                "y": 20,
+                "w": 200,
+                "h": 56,
+                "t": "pve1",
+                "s": "",
+                "k": "host"
+              },
+              {
+                "id": "n2",
+                "x": 260,
+                "y": 20,
+                "w": 200,
+                "h": 56,
+                "t": "pve2",
+                "s": "",
+                "k": "host"
+              },
+              {
+                "id": "n3",
+                "x": 500,
+                "y": 20,
+                "w": 200,
+                "h": 56,
+                "t": "pve3",
+                "s": "",
+                "k": "host"
+              },
+              {
+                "id": "w1",
+                "x": 35,
+                "y": 120,
+                "w": 170,
+                "h": 44,
+                "t": "web1",
+                "s": "pve1",
+                "k": "vm",
+                "until": 2
+              },
+              {
+                "id": "w2",
+                "x": 35,
+                "y": 190,
+                "w": 170,
+                "h": 44,
+                "t": "web2",
+                "s": "chung node với web1",
+                "k": "vm",
+                "until": 0
+              },
+              {
+                "id": "w2b",
+                "x": 275,
+                "y": 120,
+                "w": 170,
+                "h": 44,
+                "t": "web2",
+                "s": "rule tách: sang pve2",
+                "k": "vm",
+                "from": 1
+              },
+              {
+                "id": "w1b",
+                "x": 515,
+                "y": 120,
+                "w": 170,
+                "h": 44,
+                "t": "web1",
+                "s": "chạy lại ở pve3",
+                "k": "vm",
+                "from": 3
+              },
+              {
+                "id": "rl",
+                "x": 230,
+                "y": 245,
+                "w": 260,
+                "h": 44,
+                "t": "rule: keep separate",
+                "s": "resource-affinity negative",
+                "k": "svc",
+                "from": 1
+              }
+            ],
+            "links": [
+              {
+                "id": "a",
+                "a": "n1",
+                "b": "w1",
+                "until": 2
+              },
+              {
+                "id": "b",
+                "a": "n1",
+                "b": "w2",
+                "until": 0
+              },
+              {
+                "id": "c",
+                "a": "n2",
+                "b": "w2b",
+                "from": 1
+              },
+              {
+                "id": "d",
+                "a": "n3",
+                "b": "w1b",
+                "from": 3
+              },
+              {
+                "id": "r1",
+                "a": "rl",
+                "b": "w2b",
+                "k": "coro",
+                "from": 1
+              }
+            ],
+            "steps": [
+              {
+                "t": "Không có rule",
+                "d": "Cả hai web cùng nằm trên pve1: pve1 chết là mất cả dịch vụ trong lúc chờ HA.",
+                "on": [
+                  "n1",
+                  "w1",
+                  "w2"
+                ],
+                "flow": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "t": "Thêm rule tách",
+                "d": "resource-affinity negative cho web1 và web2: HA dời web2 sang node khác.",
+                "on": [
+                  "rl",
+                  "w2b",
+                  "n2"
+                ],
+                "flow": [
+                  "r1",
+                  "c"
+                ]
+              },
+              {
+                "t": "Hai web ở hai node",
+                "d": "Một node chết, web còn lại vẫn phục vụ.",
+                "on": [
+                  "w1",
+                  "w2b",
+                  "n1",
+                  "n2"
+                ],
+                "flow": [
+                  "a",
+                  "c"
+                ]
+              },
+              {
+                "t": "pve1 chết",
+                "d": "HA khởi động lại web1 ở pve3 (không ở pve2 vì rule tách), web2 không bị ảnh hưởng.",
+                "on": [
+                  "n2",
+                  "n3",
+                  "w1b",
+                  "w2b"
+                ],
+                "fail": [
+                  "n1"
+                ],
+                "flow": [
+                  "d",
+                  "c"
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "t": "Tách hai VM dự phòng ra hai node (GUI: Datacenter → HA → Affinity Rules → HA Resource Affinity Rules → Add, Keep Separate).",
+              "cmds": [
+                "ha-manager rules add resource-affinity <rule> --affinity negative --resources vm:<vmid1>,vm:<vmid2>"
+              ]
+            },
+            {
+              "t": "Ưu tiên VM chạy trên một nhóm node (thay HA group). Thêm --strict 1 nếu chỉ được chạy trên các node đó.",
+              "cmds": [
+                "ha-manager rules add node-affinity <rule> --resources vm:<vmid> --nodes <node1>,<node2>"
+              ]
+            },
+            {
+              "t": "Xem rule và trạng thái HA.",
+              "cmds": [
+                "ha-manager rules config",
+                "ha-manager status"
+              ]
+            },
+            {
+              "t": "Chọn CRS: Datacenter → Options → Cluster Resource Scheduling. static-load an toàn khi cấp phát không quá tay; dynamic-load và tự cân bằng tải còn tech preview, thử ở lab trước."
+            },
+            {
+              "t": "Bảo trì cả cluster (switch lõi, mạng corosync): disarm HA kiểu freeze, xong thì arm lại.",
+              "cmds": [
+                "ha-manager crm-command disarm-ha freeze",
+                "ha-manager crm-command arm-ha"
+              ]
+            }
+          ],
+          "params": [
+            [
+              "Resource affinity",
+              "negative cho cặp dự phòng",
+              "positive (ở chung) ít dùng, chỉ cho VM phụ thuộc chặt."
+            ],
+            [
+              "Node affinity strict",
+              "Mặc định không strict",
+              "strict + mọi node trong danh sách chết = VM tắt luôn."
+            ],
+            [
+              "CRS",
+              "static-load",
+              "dynamic-load đang tech preview."
+            ],
+            [
+              "Disarm",
+              "freeze khi bảo trì mạng",
+              "Đang disarm thì HA không bảo vệ VM; nhớ arm-ha."
+            ]
+          ],
+          "verify": [
+            "ha-manager rules config",
+            "ha-manager status"
+          ],
+          "faults": [
+            {
+              "sym": "Sau khi nâng lên PVE 9 không thấy HA group.",
+              "cause": "PVE 9 đã chuyển group thành node affinity rule.",
+              "fix": "Xem Datacenter → HA → Affinity Rules hoặc ha-manager rules config."
+            },
+            {
+              "sym": "Bảo trì switch thì nhiều node tự reboot.",
+              "cause": "Mất nhịp tim khi HA còn hoạt động, watchdog fence.",
+              "fix": "disarm-ha freeze trước khi đụng mạng corosync."
+            }
+          ],
+          "related": [
+            "ha-no-restart",
+            "ha-domino",
+            "rb-prod-maintenance"
+          ],
+          "quiz": {
+            "q": "Hai VM domain controller cần luôn ở hai node khác nhau. Dùng gì?",
+            "opts": [
+              "Node affinity strict",
+              "Resource affinity negative",
+              "CRS dynamic-load",
+              "disarm-ha"
+            ],
+            "a": 1,
+            "why": "Resource affinity negative (Keep Separate) ép các VM ở các node khác nhau."
+          }
         }
       ]
     },
@@ -1468,7 +2122,7 @@
       "id": "m4",
       "title": "Cấu hình network",
       "icon": "net",
-      "desc": "Linux bridge, VLAN, bond và tách mạng theo chức năng.",
+      "desc": "Linux bridge, VLAN, bond, tách mạng theo chức năng và SDN.",
       "lessons": [
         {
           "id": "bridge-vlan",
@@ -2184,6 +2838,260 @@
             "a": 0,
             "why": "Corosync hỗ trợ nhiều link; mất toàn bộ link làm node rớt khỏi cluster."
           }
+        },
+        {
+          "id": "sdn-zones",
+          "title": "SDN: Simple, VLAN và VXLAN zone",
+          "level": "Nâng cao",
+          "minutes": 30,
+          "goal": "Tạo mạng riêng cho VM bằng SDN: Simple zone (NAT trong một node), VLAN zone (qua switch) và VXLAN zone (overlay giữa các node, không cần cấu hình VLAN trên switch).",
+          "concepts": [
+            {
+              "t": "Zone / VNet / Subnet",
+              "d": "Zone là loại mạng (Simple, VLAN, VXLAN, EVPN); VNet là một mạng ảo trong zone, VM gắn vào VNet như bridge; Subnet khai báo dải IP, gateway, SNAT, DHCP."
+            },
+            {
+              "t": "Simple zone",
+              "d": "Mạng riêng chỉ trong một node, ra Internet bằng SNAT qua IP của node. DHCP cần cài dnsmasq."
+            },
+            {
+              "t": "VLAN zone",
+              "d": "VNet gắn tag VLAN trên bridge có sẵn; switch phải trunk VLAN đó."
+            },
+            {
+              "t": "VXLAN zone",
+              "d": "Đóng gói gói tin vào UDP 4789 giữa các node, không cần VLAN trên switch; MTU của VNet phải nhỏ hơn MTU vật lý 50 byte."
+            }
+          ],
+          "model": {
+            "title": "VM hai node chung một VNet VXLAN",
+            "view": [
+              720,
+              290
+            ],
+            "nodes": [
+              {
+                "id": "va",
+                "x": 20,
+                "y": 30,
+                "w": 160,
+                "h": 46,
+                "t": "VM A",
+                "s": "vnet1 10.50.0.11",
+                "k": "vm"
+              },
+              {
+                "id": "n1",
+                "x": 20,
+                "y": 120,
+                "w": 160,
+                "h": 56,
+                "t": "pve1",
+                "s": "VTEP",
+                "k": "host"
+              },
+              {
+                "id": "sw",
+                "x": 280,
+                "y": 120,
+                "w": 160,
+                "h": 56,
+                "t": "Switch L3/L2",
+                "s": "chỉ thấy UDP 4789",
+                "k": "net"
+              },
+              {
+                "id": "n2",
+                "x": 540,
+                "y": 120,
+                "w": 160,
+                "h": 56,
+                "t": "pve2",
+                "s": "VTEP",
+                "k": "host"
+              },
+              {
+                "id": "vb",
+                "x": 540,
+                "y": 30,
+                "w": 160,
+                "h": 46,
+                "t": "VM B",
+                "s": "vnet1 10.50.0.12",
+                "k": "vm"
+              },
+              {
+                "id": "cf",
+                "x": 230,
+                "y": 225,
+                "w": 260,
+                "h": 48,
+                "t": "SDN config",
+                "s": "/etc/pve/sdn, Apply",
+                "k": "svc"
+              }
+            ],
+            "links": [
+              {
+                "id": "a",
+                "a": "va",
+                "b": "n1"
+              },
+              {
+                "id": "b",
+                "a": "n1",
+                "b": "sw",
+                "k": "net"
+              },
+              {
+                "id": "c",
+                "a": "sw",
+                "b": "n2",
+                "k": "net"
+              },
+              {
+                "id": "d",
+                "a": "n2",
+                "b": "vb"
+              },
+              {
+                "id": "e",
+                "a": "cf",
+                "b": "n1",
+                "k": "coro"
+              },
+              {
+                "id": "f",
+                "a": "cf",
+                "b": "n2",
+                "k": "coro"
+              }
+            ],
+            "steps": [
+              {
+                "t": "Khai báo một lần",
+                "d": "Zone, VNet, Subnet tạo ở Datacenter → SDN, lưu trong /etc/pve và áp cho mọi node khi bấm Apply.",
+                "on": [
+                  "cf",
+                  "n1",
+                  "n2"
+                ],
+                "flow": [
+                  "e",
+                  "f"
+                ]
+              },
+              {
+                "t": "VM gắn vào VNet",
+                "d": "VM chọn Bridge = vnet1 như chọn vmbr0.",
+                "on": [
+                  "va",
+                  "vb",
+                  "n1",
+                  "n2"
+                ],
+                "flow": [
+                  "a",
+                  "d"
+                ]
+              },
+              {
+                "t": "Gói đi qua overlay",
+                "d": "pve1 đóng gói VXLAN gửi UDP 4789 tới pve2, switch không cần biết VLAN của VM.",
+                "on": [
+                  "va",
+                  "n1",
+                  "sw",
+                  "n2",
+                  "vb"
+                ],
+                "flow": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "t": "Kiểm tra file interfaces có dòng nạp cấu hình SDN (PVE 8.1+ có sẵn gói SDN).",
+              "files": [
+                {
+                  "path": "/etc/network/interfaces",
+                  "code": "source /etc/network/interfaces.d/*"
+                }
+              ]
+            },
+            {
+              "t": "Simple zone có DHCP: cài dnsmasq trên mọi node rồi tắt dịch vụ mặc định (SDN tự chạy instance riêng).",
+              "cmds": [
+                "apt install dnsmasq",
+                "systemctl disable --now dnsmasq"
+              ]
+            },
+            {
+              "t": "Datacenter → SDN → Zones → Add: chọn loại (Simple / VLAN với bridge vmbr0 / VXLAN với danh sách peer là IP các node), MTU phù hợp."
+            },
+            {
+              "t": "VNets → Add (tên, zone, tag VLAN hoặc VXLAN ID) → Subnets → Add (dải, gateway, SNAT, DHCP range nếu Simple zone)."
+            },
+            {
+              "t": "SDN → Apply để áp cấu hình cho mọi node, rồi gắn VM vào VNet và kiểm tra.",
+              "cmds": [
+                "pvesh get /cluster/sdn/vnets",
+                "ip -br a"
+              ]
+            }
+          ],
+          "params": [
+            [
+              "Simple zone",
+              "1 node, SNAT, DHCP qua dnsmasq",
+              "VM ở node khác không thấy nhau."
+            ],
+            [
+              "VLAN zone",
+              "Bridge VLAN-aware + switch trunk",
+              "Thiếu VLAN trên switch thì VM không ra mạng."
+            ],
+            [
+              "VXLAN zone",
+              "Peer = IP các node, UDP 4789",
+              "MTU VNet = MTU vật lý − 50 (1450 nếu 1500)."
+            ]
+          ],
+          "verify": [
+            "pvesh get /cluster/sdn/vnets",
+            "ip -br a"
+          ],
+          "faults": [
+            {
+              "sym": "Bấm Apply xong VNet không xuất hiện trên node.",
+              "cause": "/etc/network/interfaces thiếu dòng source interfaces.d.",
+              "fix": "Thêm dòng source, Apply lại."
+            },
+            {
+              "sym": "VXLAN ping được nhưng tải file/HTTPS treo.",
+              "cause": "MTU VNet bằng MTU vật lý, gói lớn bị rớt.",
+              "fix": "Đặt MTU VNet nhỏ hơn 50 byte hoặc tăng MTU vật lý."
+            }
+          ],
+          "related": [
+            "network-mtu"
+          ],
+          "quiz": {
+            "q": "Muốn VM ở hai node khác nhau chung một mạng riêng mà không cấu hình VLAN trên switch, dùng zone nào?",
+            "opts": [
+              "Simple",
+              "VLAN",
+              "VXLAN",
+              "Không làm được"
+            ],
+            "a": 2,
+            "why": "VXLAN đóng gói qua UDP giữa các node nên switch chỉ cần thông IP."
+          }
         }
       ]
     },
@@ -2191,7 +3099,7 @@
       "id": "m5",
       "title": "Các thành phần",
       "icon": "layers",
-      "desc": "Bên trong một node PVE, Ceph và các loại storage.",
+      "desc": "Bên trong một node PVE, Ceph, CephFS và các loại storage.",
       "lessons": [
         {
           "id": "pve-components",
@@ -2507,6 +3415,10 @@
             {
               "t": "CRUSH",
               "d": "Thuật toán client tự tính object nằm ở OSD nào, không cần hỏi máy chủ trung tâm."
+            },
+            {
+              "t": "MGR standby",
+              "d": "Chỉ 1 MGR active; nên có thêm 1–2 standby ở node khác để tự thay khi node chết (mất MGR không dừng IO nhưng mất số liệu, dashboard)."
             }
           ],
           "model": {
@@ -2706,7 +3618,7 @@
               ]
             },
             {
-              "t": "Trên từng node: tạo MON và MGR.",
+              "t": "Trên từng node (đủ 3 node): tạo MON; tạo MGR ít nhất trên 2 node để có standby.",
               "cmds": [
                 "pveceph mon create",
                 "pveceph mgr create"
@@ -2753,6 +3665,11 @@
               "Mạng",
               "public và cluster 10G+",
               "Mạng 1G làm Ceph chậm và phục hồi rất lâu."
+            ],
+            [
+              "RAM cho OSD",
+              "~4 GiB mỗi OSD (osd_memory_target mặc định)",
+              "Node thiếu RAM làm OSD bị OOM và flapping."
             ]
           ],
           "verify": [
@@ -3033,6 +3950,1287 @@
             ],
             "a": 2,
             "why": "Ceph RBD dùng chung cho mọi node, node còn sống mở được đĩa."
+          }
+        },
+        {
+          "id": "cephfs-mds",
+          "title": "CephFS và MDS: kho ISO, template, backup dùng chung",
+          "level": "Trung bình",
+          "minutes": 20,
+          "goal": "Tạo CephFS trên cluster để mọi node dùng chung thư mục ISO, template và backup nhỏ.",
+          "concepts": [
+            {
+              "t": "CephFS",
+              "d": "Hệ thống file chia sẻ chạy trên Ceph, gồm pool metadata và pool data."
+            },
+            {
+              "t": "MDS",
+              "d": "Quản lý tên file, thư mục, quyền. Cần 1 active, nên có thêm standby ở node khác."
+            },
+            {
+              "t": "RBD vs CephFS",
+              "d": "Đĩa VM nên đặt trên RBD; CephFS dùng cho file (ISO, template, backup)."
+            }
+          ],
+          "model": {
+            "title": "Ba node dùng chung CephFS",
+            "view": [
+              720,
+              290
+            ],
+            "nodes": [
+              {
+                "id": "n1",
+                "x": 20,
+                "y": 20,
+                "w": 200,
+                "h": 52,
+                "t": "pve1",
+                "s": "mount /mnt/pve/cephfs",
+                "k": "host"
+              },
+              {
+                "id": "n2",
+                "x": 260,
+                "y": 20,
+                "w": 200,
+                "h": 52,
+                "t": "pve2",
+                "s": "mount /mnt/pve/cephfs",
+                "k": "host"
+              },
+              {
+                "id": "n3",
+                "x": 500,
+                "y": 20,
+                "w": 200,
+                "h": 52,
+                "t": "pve3",
+                "s": "mount /mnt/pve/cephfs",
+                "k": "host"
+              },
+              {
+                "id": "md",
+                "x": 40,
+                "y": 150,
+                "w": 220,
+                "h": 52,
+                "t": "MDS active + standby",
+                "s": "metadata",
+                "k": "svc"
+              },
+              {
+                "id": "pm",
+                "x": 300,
+                "y": 150,
+                "w": 170,
+                "h": 52,
+                "t": "cephfs_metadata",
+                "s": "pool",
+                "k": "ceph"
+              },
+              {
+                "id": "pd",
+                "x": 510,
+                "y": 150,
+                "w": 170,
+                "h": 52,
+                "t": "cephfs_data",
+                "s": "pool",
+                "k": "ceph"
+              },
+              {
+                "id": "os",
+                "x": 200,
+                "y": 235,
+                "w": 320,
+                "h": 46,
+                "t": "OSD trên 3 node",
+                "s": "",
+                "k": "ceph"
+              }
+            ],
+            "links": [
+              {
+                "id": "a",
+                "a": "n1",
+                "b": "md"
+              },
+              {
+                "id": "b",
+                "a": "n2",
+                "b": "md"
+              },
+              {
+                "id": "c",
+                "a": "n3",
+                "b": "md"
+              },
+              {
+                "id": "d",
+                "a": "md",
+                "b": "pm",
+                "k": "ceph"
+              },
+              {
+                "id": "e",
+                "a": "n3",
+                "b": "pd",
+                "k": "ceph"
+              },
+              {
+                "id": "f",
+                "a": "pm",
+                "b": "os",
+                "k": "ceph"
+              },
+              {
+                "id": "g",
+                "a": "pd",
+                "b": "os",
+                "k": "ceph"
+              }
+            ],
+            "steps": [
+              {
+                "t": "Mở file",
+                "d": "Node hỏi MDS vị trí và quyền của file.",
+                "on": [
+                  "n1",
+                  "n2",
+                  "n3",
+                  "md"
+                ],
+                "flow": [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              },
+              {
+                "t": "Metadata",
+                "d": "MDS lưu thông tin thư mục trong pool metadata.",
+                "on": [
+                  "md",
+                  "pm",
+                  "os"
+                ],
+                "flow": [
+                  "d",
+                  "f"
+                ]
+              },
+              {
+                "t": "Dữ liệu",
+                "d": "Nội dung file ghi thẳng vào pool data trên OSD, không đi qua MDS.",
+                "on": [
+                  "n3",
+                  "pd",
+                  "os"
+                ],
+                "flow": [
+                  "e",
+                  "g"
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "t": "Tạo MDS trên ít nhất 2 node (1 active, 1 standby).",
+              "cmds": [
+                "pveceph mds create"
+              ]
+            },
+            {
+              "t": "Tạo CephFS và tự thêm storage cho Datacenter (Content: ISO, template, backup).",
+              "cmds": [
+                "pveceph fs create --name cephfs --add-storage"
+              ]
+            },
+            {
+              "t": "Kiểm tra MDS và mount trên mọi node.",
+              "cmds": [
+                "ceph fs status",
+                "ceph mds stat",
+                "pvesm status"
+              ]
+            }
+          ],
+          "params": [
+            [
+              "Số MDS",
+              "1 active + ít nhất 1 standby",
+              "Chỉ 1 MDS: node chết thì CephFS treo."
+            ],
+            [
+              "Nội dung",
+              "ISO, template, backup nhỏ",
+              "Không dùng CephFS làm đĩa VM chính."
+            ]
+          ],
+          "verify": [
+            "ceph fs status",
+            "ceph mds stat"
+          ],
+          "faults": [
+            {
+              "sym": "CephFS treo khi restart/nâng cấp MDS.",
+              "cause": "Không có standby hoặc max_mds > 1 khi nâng cấp.",
+              "fix": "Thêm standby; khi nâng cấp đưa max_mds về 1 theo case MDS."
+            }
+          ],
+          "related": [
+            "cephfs-mds-restart"
+          ],
+          "quiz": {
+            "q": "Dữ liệu nội dung file CephFS đi qua đâu khi ghi?",
+            "opts": [
+              "Qua MDS",
+              "Thẳng vào pool data trên OSD",
+              "Qua MGR",
+              "Qua MON"
+            ],
+            "a": 1,
+            "why": "MDS chỉ lo metadata; nội dung file ghi trực tiếp vào OSD."
+          }
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "title": "Vận hành & kiểm thử",
+      "icon": "shield",
+      "desc": "Backup, phân quyền, firewall và diễn tập sự cố sau khi dựng cluster.",
+      "lessons": [
+        {
+          "id": "backup-pbs",
+          "title": "Backup và restore: vzdump và Proxmox Backup Server",
+          "level": "Cơ bản",
+          "minutes": 30,
+          "goal": "Đặt lịch backup VM/CT ra nơi tách khỏi cluster (PBS hoặc NFS), restore thử để chắc backup dùng được, và lưu cấu hình node.",
+          "concepts": [
+            {
+              "t": "vzdump",
+              "d": "Công cụ backup có sẵn, ra file .vma.zst (VM) hoặc .tar.zst (CT) trên storage loại Backup."
+            },
+            {
+              "t": "Mode snapshot",
+              "d": "Backup khi VM vẫn chạy; có QEMU guest agent thì filesystem được đóng băng ngắn cho nhất quán."
+            },
+            {
+              "t": "Proxmox Backup Server",
+              "d": "Backup tăng dần, chống trùng lặp (dedup), mã hóa, verify; tiết kiệm dung lượng hơn nhiều so với file vzdump."
+            },
+            {
+              "t": "Prune / GC",
+              "d": "Prune xóa bản cũ theo chính sách giữ lại; Garbage Collection trên PBS mới thực sự giải phóng dung lượng."
+            }
+          ],
+          "model": {
+            "title": "Backup ra PBS ngoài cluster",
+            "view": [
+              720,
+              280
+            ],
+            "nodes": [
+              {
+                "id": "n1",
+                "x": 20,
+                "y": 30,
+                "w": 180,
+                "h": 52,
+                "t": "pve1",
+                "s": "VM 100",
+                "k": "host"
+              },
+              {
+                "id": "n2",
+                "x": 20,
+                "y": 120,
+                "w": 180,
+                "h": 52,
+                "t": "pve2",
+                "s": "VM 101",
+                "k": "host"
+              },
+              {
+                "id": "n3",
+                "x": 20,
+                "y": 210,
+                "w": 180,
+                "h": 52,
+                "t": "pve3",
+                "s": "VM 102",
+                "k": "host"
+              },
+              {
+                "id": "bk",
+                "x": 280,
+                "y": 115,
+                "w": 170,
+                "h": 60,
+                "t": "Mạng backup",
+                "s": "VLAN riêng",
+                "k": "store"
+              },
+              {
+                "id": "pb",
+                "x": 520,
+                "y": 105,
+                "w": 180,
+                "h": 80,
+                "t": "PBS",
+                "s": "dedup, verify, prune",
+                "k": "ext"
+              }
+            ],
+            "links": [
+              {
+                "id": "a",
+                "a": "n1",
+                "b": "bk",
+                "k": "store"
+              },
+              {
+                "id": "b",
+                "a": "n2",
+                "b": "bk",
+                "k": "store"
+              },
+              {
+                "id": "c",
+                "a": "n3",
+                "b": "bk",
+                "k": "store"
+              },
+              {
+                "id": "d",
+                "a": "bk",
+                "b": "pb",
+                "k": "store"
+              }
+            ],
+            "steps": [
+              {
+                "t": "Lịch backup chạy",
+                "d": "Job ở Datacenter → Backup chạy trên từng node cho VM của node đó.",
+                "on": [
+                  "n1",
+                  "n2",
+                  "n3",
+                  "bk",
+                  "pb"
+                ],
+                "flow": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ]
+              },
+              {
+                "t": "Chỉ gửi phần thay đổi",
+                "d": "Lần sau chỉ gửi block mới; PBS dedup với bản cũ.",
+                "on": [
+                  "n2",
+                  "pb"
+                ],
+                "flow": [
+                  "b",
+                  "d"
+                ]
+              },
+              {
+                "t": "Restore thử",
+                "d": "Restore ra VMID mới để kiểm tra, không đè VM đang chạy.",
+                "on": [
+                  "pb",
+                  "n3"
+                ],
+                "flow": [
+                  "d",
+                  "c"
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "t": "Thêm PBS: Datacenter → Storage → Add → Proxmox Backup Server (server, datastore, user/token, fingerprint). Hoặc thêm NFS với Content = VZDump backup file."
+            },
+            {
+              "t": "Datacenter → Backup → Add: chọn node/VM, lịch, storage, mode snapshot, nén zstd, chính sách giữ lại (Retention)."
+            },
+            {
+              "t": "Chạy thử một backup bằng tay.",
+              "cmds": [
+                "vzdump <vmid> --storage <storage> --mode snapshot --compress zstd"
+              ]
+            },
+            {
+              "t": "Restore thử ra VMID khác, khởi động kiểm tra rồi xóa bản thử.",
+              "cmds": [
+                "qmrestore <archive-or-volid> <vmid> --storage <storage>"
+              ]
+            },
+            {
+              "t": "Lưu thêm cấu hình node (network, /etc/pve, corosync) theo runbook backup cấu hình."
+            }
+          ],
+          "params": [
+            [
+              "Nơi lưu backup",
+              "PBS hoặc NFS ngoài cluster",
+              "Backup nằm trên chính Ceph của cluster thì mất cluster là mất backup."
+            ],
+            [
+              "Mode",
+              "snapshot + QEMU guest agent",
+              "stop mode dừng VM trong lúc backup."
+            ],
+            [
+              "Retention",
+              "vd keep-daily 7, keep-weekly 4",
+              "Không đặt prune thì đầy datastore."
+            ],
+            [
+              "Mã hóa PBS",
+              "Bật nếu backup ra nơi không tin cậy",
+              "Mất file key là mất backup."
+            ]
+          ],
+          "verify": [
+            "pvesh get /cluster/backup",
+            "pvesm status"
+          ],
+          "faults": [
+            {
+              "sym": "Backup lỗi hoặc treo ở giữa.",
+              "cause": "Storage đích đầy/treo, snapshot không tạo được, VM bị lock.",
+              "fix": "Xem case backup lỗi; qm unlock khi chắc không còn tác vụ chạy."
+            },
+            {
+              "sym": "Datastore PBS đầy dù đã prune.",
+              "cause": "Chưa chạy Garbage Collection.",
+              "fix": "Đặt lịch GC trên PBS."
+            }
+          ],
+          "related": [
+            "backup-fail",
+            "vm-locked",
+            "rb-pve-config-backup"
+          ],
+          "quiz": {
+            "q": "Sau khi prune trên PBS, dung lượng thực sự được giải phóng khi nào?",
+            "opts": [
+              "Ngay lập tức",
+              "Khi chạy Garbage Collection",
+              "Khi reboot PBS",
+              "Không bao giờ"
+            ],
+            "a": 1,
+            "why": "Prune chỉ xóa chỉ mục snapshot; GC mới xóa các chunk không còn dùng."
+          }
+        },
+        {
+          "id": "access-rbac",
+          "title": "Phân quyền: user, group, API token và ACL",
+          "level": "Trung bình",
+          "minutes": 25,
+          "goal": "Cho từng người hoặc hệ thống chỉ thao tác đúng tài nguyên cần thiết, không dùng chung root@pam.",
+          "concepts": [
+            {
+              "t": "Realm",
+              "d": "Nguồn xác thực: pam (user Linux của node), pve (user riêng của Proxmox, dùng chung cả cluster), LDAP/AD/OpenID."
+            },
+            {
+              "t": "Role",
+              "d": "Tập quyền có sẵn: Administrator, PVEAdmin, PVEVMAdmin, PVEVMUser, PVEAuditor (chỉ xem)…"
+            },
+            {
+              "t": "ACL",
+              "d": "Quyền = đường dẫn (/, /vms/100, /storage/ceph) + đối tượng (user, group, token) + role."
+            },
+            {
+              "t": "API token",
+              "d": "Dạng user@realm!tokenid, dùng cho script/monitoring. Privilege separation bật thì token cần ACL riêng."
+            }
+          ],
+          "model": {
+            "title": "User, group và quyền trên tài nguyên",
+            "view": [
+              720,
+              280
+            ],
+            "nodes": [
+              {
+                "id": "u1",
+                "x": 20,
+                "y": 30,
+                "w": 170,
+                "h": 46,
+                "t": "an@pve",
+                "s": "user",
+                "k": "ext"
+              },
+              {
+                "id": "tk",
+                "x": 20,
+                "y": 200,
+                "w": 170,
+                "h": 46,
+                "t": "monitor@pve!grafana",
+                "s": "API token",
+                "k": "ext"
+              },
+              {
+                "id": "gr",
+                "x": 250,
+                "y": 30,
+                "w": 170,
+                "h": 46,
+                "t": "group vm-ops",
+                "s": "",
+                "k": "svc"
+              },
+              {
+                "id": "r1",
+                "x": 250,
+                "y": 115,
+                "w": 170,
+                "h": 46,
+                "t": "role PVEVMUser",
+                "s": "start/stop/console",
+                "k": "svc"
+              },
+              {
+                "id": "r2",
+                "x": 250,
+                "y": 200,
+                "w": 170,
+                "h": 46,
+                "t": "role PVEAuditor",
+                "s": "chỉ xem",
+                "k": "svc"
+              },
+              {
+                "id": "p1",
+                "x": 500,
+                "y": 70,
+                "w": 200,
+                "h": 46,
+                "t": "/vms/100",
+                "s": "đường dẫn",
+                "k": "vm"
+              },
+              {
+                "id": "p2",
+                "x": 500,
+                "y": 200,
+                "w": 200,
+                "h": 46,
+                "t": "/",
+                "s": "toàn cluster",
+                "k": "host"
+              }
+            ],
+            "links": [
+              {
+                "id": "a",
+                "a": "u1",
+                "b": "gr"
+              },
+              {
+                "id": "b",
+                "a": "gr",
+                "b": "r1"
+              },
+              {
+                "id": "c",
+                "a": "r1",
+                "b": "p1",
+                "k": "vm"
+              },
+              {
+                "id": "d",
+                "a": "tk",
+                "b": "r2"
+              },
+              {
+                "id": "e",
+                "a": "r2",
+                "b": "p2",
+                "k": "host"
+              }
+            ],
+            "steps": [
+              {
+                "t": "User vào group",
+                "d": "Gán quyền cho group, thêm/bớt người chỉ cần đổi thành viên.",
+                "on": [
+                  "u1",
+                  "gr"
+                ],
+                "flow": [
+                  "a"
+                ]
+              },
+              {
+                "t": "Group có role trên VM 100",
+                "d": "ACL: /vms/100 + group vm-ops + PVEVMUser.",
+                "on": [
+                  "gr",
+                  "r1",
+                  "p1"
+                ],
+                "flow": [
+                  "b",
+                  "c"
+                ]
+              },
+              {
+                "t": "Token chỉ xem toàn cluster",
+                "d": "ACL: / + token + PVEAuditor, dùng cho Grafana/monitoring.",
+                "on": [
+                  "tk",
+                  "r2",
+                  "p2"
+                ],
+                "flow": [
+                  "d",
+                  "e"
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "t": "Tạo group và user realm pve.",
+              "cmds": [
+                "pveum group add <group>",
+                "pveum user add <user>@pve --password <p> --groups <group>"
+              ]
+            },
+            {
+              "t": "Gán quyền cho group trên đúng đường dẫn.",
+              "cmds": [
+                "pveum acl modify /vms/<vmid> --groups <group> --roles PVEVMUser"
+              ]
+            },
+            {
+              "t": "Tạo API token chỉ xem cho monitoring (secret chỉ hiện một lần, lưu ngay).",
+              "cmds": [
+                "pveum user token add <user>@pve <token-id> --privsep 1",
+                "pveum acl modify / --tokens '<user>@pve!<token-id>' --roles PVEAuditor"
+              ]
+            },
+            {
+              "t": "Kiểm tra quyền thực tế của user.",
+              "cmds": [
+                "pveum user permissions <user>@pve",
+                "pveum acl list"
+              ]
+            },
+            {
+              "t": "Bật 2FA (TOTP/WebAuthn) cho tài khoản quản trị: Datacenter → Permissions → Two Factor."
+            }
+          ],
+          "params": [
+            [
+              "Realm cho người dùng",
+              "pve hoặc LDAP/AD",
+              "User pam phải tạo trên từng node."
+            ],
+            [
+              "Token",
+              "--privsep 1 + ACL riêng",
+              "privsep 0: token mang toàn bộ quyền của user."
+            ],
+            [
+              "root@pam",
+              "Chỉ dùng khi cần",
+              "Không đưa root cho script/portal."
+            ]
+          ],
+          "verify": [
+            "pveum acl list",
+            "pveum user list"
+          ],
+          "faults": [
+            {
+              "sym": "Token gọi API báo 403 Permission check failed.",
+              "cause": "Privilege separation bật nhưng chưa gán ACL cho token.",
+              "fix": "pveum acl modify <path> --tokens '<user>@pve!<id>' --roles <role>."
+            }
+          ],
+          "related": [
+            "pve-gui-logout"
+          ],
+          "quiz": {
+            "q": "Grafana cần đọc số liệu cluster. Cấp gì là đủ?",
+            "opts": [
+              "root@pam",
+              "Token + PVEAuditor trên /",
+              "PVEAdmin trên /",
+              "User pam trên một node"
+            ],
+            "a": 1,
+            "why": "PVEAuditor chỉ cho xem, đủ cho giám sát mà không đổi được gì."
+          }
+        },
+        {
+          "id": "firewall-basic",
+          "title": "Firewall Proxmox: datacenter, node và VM",
+          "level": "Trung bình",
+          "minutes": 25,
+          "goal": "Bật firewall mà không tự khóa mình: giới hạn truy cập 8006/22 từ mạng quản trị, giữ thông corosync/Ceph, và lọc theo từng VM.",
+          "concepts": [
+            {
+              "t": "Ba cấp",
+              "d": "Datacenter (chung cả cluster), Node (bảo vệ chính host), VM/CT (lọc ngay tại card mạng ảo)."
+            },
+            {
+              "t": "IPSet management",
+              "d": "Nhóm IP được phép quản trị (8006, 22). Proxmox tự cho phép local network của cluster; nên khai báo rõ ràng."
+            },
+            {
+              "t": "Security group",
+              "d": "Bộ rule đặt tên, gắn lại cho nhiều VM (vd web: cho 80/443)."
+            },
+            {
+              "t": "Bật theo thứ tự",
+              "d": "Bật ở Datacenter mới có hiệu lực cho Node; VM cần bật ở cả Options của VM và tích Firewall trên card mạng."
+            }
+          ],
+          "model": {
+            "title": "Gói tin đi qua các lớp firewall",
+            "view": [
+              720,
+              280
+            ],
+            "nodes": [
+              {
+                "id": "ad",
+                "x": 20,
+                "y": 30,
+                "w": 170,
+                "h": 46,
+                "t": "Máy quản trị",
+                "s": "trong IPSet management",
+                "k": "ext"
+              },
+              {
+                "id": "ot",
+                "x": 20,
+                "y": 200,
+                "w": 170,
+                "h": 46,
+                "t": "Mạng khác",
+                "s": "",
+                "k": "ext"
+              },
+              {
+                "id": "dc",
+                "x": 260,
+                "y": 30,
+                "w": 190,
+                "h": 46,
+                "t": "Datacenter rules",
+                "s": "cluster.fw",
+                "k": "svc"
+              },
+              {
+                "id": "nd",
+                "x": 260,
+                "y": 115,
+                "w": 190,
+                "h": 46,
+                "t": "Node pve1",
+                "s": "8006, 22",
+                "k": "host"
+              },
+              {
+                "id": "vf",
+                "x": 260,
+                "y": 200,
+                "w": 190,
+                "h": 46,
+                "t": "VM firewall",
+                "s": "security group web",
+                "k": "svc"
+              },
+              {
+                "id": "vm",
+                "x": 520,
+                "y": 200,
+                "w": 180,
+                "h": 46,
+                "t": "VM web",
+                "s": "80/443",
+                "k": "vm"
+              }
+            ],
+            "links": [
+              {
+                "id": "a",
+                "a": "ad",
+                "b": "dc"
+              },
+              {
+                "id": "b",
+                "a": "dc",
+                "b": "nd",
+                "k": "net"
+              },
+              {
+                "id": "c",
+                "a": "ot",
+                "b": "vf"
+              },
+              {
+                "id": "d",
+                "a": "vf",
+                "b": "vm",
+                "k": "vm"
+              },
+              {
+                "id": "x",
+                "a": "ot",
+                "b": "nd"
+              }
+            ],
+            "steps": [
+              {
+                "t": "Quản trị hợp lệ",
+                "d": "Máy trong IPSet management vào được 8006/22 của node.",
+                "on": [
+                  "ad",
+                  "dc",
+                  "nd"
+                ],
+                "flow": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "t": "Mạng khác bị chặn",
+                "d": "Policy input DROP: mạng lạ không vào được giao diện node.",
+                "on": [
+                  "ot",
+                  "nd"
+                ],
+                "fail": [
+                  "nd"
+                ]
+              },
+              {
+                "t": "Lọc theo VM",
+                "d": "Khách chỉ vào được 80/443 của VM web qua security group.",
+                "on": [
+                  "ot",
+                  "vf",
+                  "vm"
+                ],
+                "flow": [
+                  "c",
+                  "d"
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "t": "Trước khi bật: tạo IPSet management chứa dải mạng quản trị (Datacenter → Firewall → IPSet), đảm bảo bạn đang ở trong dải đó và có console IPMI dự phòng."
+            },
+            {
+              "t": "Datacenter → Firewall → Options → Firewall: Yes (input policy mặc định DROP). Kiểm tra vẫn vào được GUI, SSH."
+            },
+            {
+              "t": "Node → Firewall → Options: bật nếu cần rule riêng cho node. Không chặn UDP 5405–5412 (corosync) và cổng Ceph giữa các node."
+            },
+            {
+              "t": "Tạo Security Group (vd web: IN ACCEPT tcp 80,443), gắn vào VM; bật Firewall ở VM Options và trên card mạng VM."
+            },
+            {
+              "t": "Kiểm tra rule đã biên dịch và trạng thái.",
+              "cmds": [
+                "pve-firewall status",
+                "pve-firewall compile",
+                "cat /etc/pve/firewall/cluster.fw"
+              ]
+            }
+          ],
+          "params": [
+            [
+              "IPSet management",
+              "Dải mạng quản trị",
+              "Bật firewall khi chưa có = tự khóa mình nếu đứng ngoài local network."
+            ],
+            [
+              "Corosync/Ceph",
+              "Không chặn giữa các node",
+              "Chặn nhầm làm mất quorum hoặc OSD down."
+            ],
+            [
+              "VM firewall",
+              "Bật ở Options và trên NIC",
+              "Chỉ bật một nơi thì rule không áp dụng."
+            ]
+          ],
+          "verify": [
+            "pve-firewall status",
+            "pve-firewall localnet"
+          ],
+          "faults": [
+            {
+              "sym": "Bật firewall xong mất GUI/SSH.",
+              "cause": "IP quản trị không nằm trong local network/IPSet management.",
+              "fix": "Vào console IPMI: pve-firewall stop, sửa /etc/pve/firewall/cluster.fw, rồi bật lại."
+            },
+            {
+              "sym": "Rule cho VM không có tác dụng.",
+              "cause": "Chưa tích Firewall trên card mạng VM.",
+              "fix": "VM → Hardware → Network Device → Firewall."
+            }
+          ],
+          "related": [],
+          "quiz": {
+            "q": "Bật firewall cho VM nhưng rule không chạy. Thiếu bước nào hay gặp nhất?",
+            "opts": [
+              "Chưa reboot node",
+              "Chưa tích Firewall trên card mạng VM",
+              "Chưa cài iptables",
+              "Chưa tạo cluster"
+            ],
+            "a": 1,
+            "why": "Firewall VM cần bật ở Options và trên từng card mạng."
+          }
+        },
+        {
+          "id": "failure-drill",
+          "title": "Diễn tập: tắt một node, xem HA và Ceph phản ứng",
+          "level": "Nâng cao",
+          "minutes": 40,
+          "goal": "Kiểm chứng cluster 3 node vừa dựng thật sự chịu được mất một node: quorum giữ, Ceph còn đọc/ghi, VM HA chạy lại, và cluster tự lành khi node trở lại.",
+          "concepts": [
+            {
+              "t": "Kỳ vọng với 3 node",
+              "d": "Mất 1 node: quorum PVE 2/3, MON Ceph 2/3, PG active+undersized+degraded (vẫn đọc/ghi vì size 3, min_size 2), VM HA chạy lại sau khoảng 2 phút."
+            },
+            {
+              "t": "Recovery khi node lên lại",
+              "d": "Ceph chỉ đồng bộ phần dữ liệu thay đổi trong lúc node vắng (dựa vào PG log), thường nhanh nếu node vắng ngắn."
+            },
+            {
+              "t": "Diễn tập có kế hoạch",
+              "d": "Làm trong giờ thấp điểm, có backup, báo trước; ghi lại thời gian từng mốc để so sánh lần sau."
+            }
+          ],
+          "model": {
+            "title": "3 node mất 1 node",
+            "view": [
+              720,
+              300
+            ],
+            "nodes": [
+              {
+                "id": "n1",
+                "x": 20,
+                "y": 20,
+                "w": 200,
+                "h": 56,
+                "t": "pve1",
+                "s": "MON, OSD, VM HA",
+                "k": "host"
+              },
+              {
+                "id": "n2",
+                "x": 260,
+                "y": 20,
+                "w": 200,
+                "h": 56,
+                "t": "pve2",
+                "s": "MON, MGR active, OSD",
+                "k": "host"
+              },
+              {
+                "id": "n3",
+                "x": 500,
+                "y": 20,
+                "w": 200,
+                "h": 56,
+                "t": "pve3",
+                "s": "MON, MGR standby, OSD",
+                "k": "host"
+              },
+              {
+                "id": "q",
+                "x": 20,
+                "y": 130,
+                "w": 220,
+                "h": 50,
+                "t": "Quorum PVE + MON",
+                "s": "",
+                "k": "coro"
+              },
+              {
+                "id": "pg",
+                "x": 270,
+                "y": 130,
+                "w": 220,
+                "h": 50,
+                "t": "PG Ceph",
+                "s": "size 3 / min_size 2",
+                "k": "ceph"
+              },
+              {
+                "id": "vm",
+                "x": 520,
+                "y": 130,
+                "w": 180,
+                "h": 50,
+                "t": "VM HA",
+                "s": "",
+                "k": "vm",
+                "until": 2
+              },
+              {
+                "id": "vm2",
+                "x": 520,
+                "y": 210,
+                "w": 180,
+                "h": 50,
+                "t": "VM HA",
+                "s": "chạy lại ở pve3",
+                "k": "vm",
+                "from": 3
+              }
+            ],
+            "links": [
+              {
+                "id": "a",
+                "a": "n1",
+                "b": "q",
+                "k": "coro"
+              },
+              {
+                "id": "b",
+                "a": "n2",
+                "b": "q",
+                "k": "coro"
+              },
+              {
+                "id": "c",
+                "a": "n3",
+                "b": "pg",
+                "k": "ceph"
+              },
+              {
+                "id": "d",
+                "a": "n2",
+                "b": "pg",
+                "k": "ceph"
+              },
+              {
+                "id": "e",
+                "a": "n1",
+                "b": "vm",
+                "until": 2
+              },
+              {
+                "id": "f",
+                "a": "n3",
+                "b": "vm2",
+                "from": 3
+              },
+              {
+                "id": "g",
+                "a": "n3",
+                "b": "q",
+                "k": "coro"
+              }
+            ],
+            "steps": [
+              {
+                "t": "Trước khi tắt",
+                "d": "HEALTH_OK, quorum 3/3, PG active+clean, VM HA đang chạy trên pve1, đang ping liên tục tới VM.",
+                "on": [
+                  "n1",
+                  "n2",
+                  "n3",
+                  "q",
+                  "pg",
+                  "vm"
+                ],
+                "flow": [
+                  "a",
+                  "b",
+                  "g",
+                  "c",
+                  "d",
+                  "e"
+                ]
+              },
+              {
+                "t": "Tắt nguồn pve1",
+                "d": "Quorum còn 2/3, MON 2/3; Ceph báo 1 host down, PG degraded nhưng vẫn active.",
+                "on": [
+                  "n2",
+                  "n3",
+                  "q",
+                  "pg"
+                ],
+                "fail": [
+                  "n1",
+                  "vm"
+                ],
+                "flow": [
+                  "b",
+                  "g",
+                  "c",
+                  "d"
+                ]
+              },
+              {
+                "t": "HA fence pve1",
+                "d": "Sau khoảng 1 phút node bị đánh dấu dead, chờ fence xong mới khởi động VM nơi khác.",
+                "on": [
+                  "n2",
+                  "n3"
+                ],
+                "fail": [
+                  "n1"
+                ],
+                "flow": [
+                  "b",
+                  "g"
+                ]
+              },
+              {
+                "t": "VM chạy lại",
+                "d": "VM HA boot lại ở pve3 từ đĩa trên Ceph; ping trở lại.",
+                "on": [
+                  "n3",
+                  "vm2",
+                  "pg"
+                ],
+                "fail": [
+                  "n1"
+                ],
+                "flow": [
+                  "f",
+                  "c"
+                ]
+              },
+              {
+                "t": "Bật lại pve1",
+                "d": "Node vào lại cluster, Ceph recovery phần thay đổi rồi về HEALTH_OK.",
+                "on": [
+                  "n1",
+                  "n2",
+                  "n3",
+                  "q",
+                  "pg",
+                  "vm2"
+                ],
+                "flow": [
+                  "a",
+                  "b",
+                  "g",
+                  "c",
+                  "d",
+                  "f"
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "t": "Ghi baseline: cluster khỏe, đủ quorum, PG active+clean; chọn 1 VM thử đã vào HA và nằm trên Ceph.",
+              "cmds": [
+                "pvecm status",
+                "ceph -s",
+                "ha-manager status"
+              ]
+            },
+            {
+              "t": "Từ máy khác ping liên tục tới VM thử, ghi giờ bắt đầu."
+            },
+            {
+              "t": "Tắt nguồn node chạy VM (IPMI power off hoặc rút điện, KHÔNG dùng shutdown mềm: shutdown/reboot có kế hoạch được HA xử lý theo shutdown_policy, không mô phỏng được sự cố thật)."
+            },
+            {
+              "t": "Trên node còn lại theo dõi quorum, Ceph và HA; ghi giờ node bị đánh dấu dead và giờ VM chạy lại.",
+              "cmds": [
+                "pvecm status",
+                "ceph -s",
+                "ceph osd tree down",
+                "ha-manager status"
+              ]
+            },
+            {
+              "t": "Bật lại node, theo dõi recovery tới khi HEALTH_OK; kiểm tra MGR, MON về đủ.",
+              "cmds": [
+                "ceph -s",
+                "ceph mon stat",
+                "ceph mgr stat"
+              ]
+            },
+            {
+              "t": "Ghi biên bản: thời gian mất ping, thời gian recovery, cảnh báo phát sinh; nếu VM không chạy lại thì xem case HA."
+            }
+          ],
+          "params": [
+            [
+              "Pool size/min_size",
+              "3/2",
+              "min_size 3: mất 1 node là chặn IO toàn bộ."
+            ],
+            [
+              "Số MON",
+              "3",
+              "Chỉ 1 MON: mất node đó là Ceph dừng."
+            ],
+            [
+              "RAM dự phòng",
+              "N+1",
+              "Thiếu RAM thì VM HA không khởi động được ở node còn lại."
+            ]
+          ],
+          "verify": [
+            "ceph -s",
+            "pvecm status",
+            "ha-manager status"
+          ],
+          "faults": [
+            {
+              "sym": "Tắt 1 node mà mọi VM trên cluster treo IO.",
+              "cause": "Pool min_size 3 hoặc chỉ có 1 MON / OSD dồn một node.",
+              "fix": "Đặt size 3/min_size 2, đủ 3 MON, OSD rải đều 3 node."
+            },
+            {
+              "sym": "VM HA không chạy lại sau vài phút.",
+              "cause": "Mất quorum, đĩa VM trên storage local, hoặc node còn lại thiếu RAM.",
+              "fix": "Xem case HA không tự chạy lại."
+            }
+          ],
+          "related": [
+            "ha-no-restart",
+            "node-dead-recovery",
+            "pg-degraded-recovery"
+          ],
+          "quiz": {
+            "q": "Cluster 3 node, pool 3/2. Tắt 1 node thì PG Ceph ở trạng thái nào?",
+            "opts": [
+              "down, mất dữ liệu",
+              "active+undersized+degraded, vẫn đọc/ghi",
+              "inactive, chặn IO",
+              "active+clean"
+            ],
+            "a": 1,
+            "why": "Còn 2 bản = min_size nên PG vẫn active, chỉ thiếu bản thứ 3."
           }
         }
       ]

@@ -1,6 +1,6 @@
 # Proxmox + Ceph command notes
 
-Tài liệu cá nhân: 499 lệnh, 32 nhóm. Lệnh có ⚠ (23 lệnh) là lệnh phá hủy hoặc ảnh hưởng dịch vụ, đọc kỹ trước khi chạy.
+Tài liệu cá nhân: 512 lệnh, 32 nhóm. Lệnh có ⚠ (24 lệnh) là lệnh phá hủy hoặc ảnh hưởng dịch vụ, đọc kỹ trước khi chạy.
 
 **Mindmap tương tác (lọc lệnh, mở thẳng từng mục):** https://KhacTamm27.github.io/proxmox-ceph-notes/
 
@@ -82,6 +82,8 @@ Tài liệu cá nhân: 499 lệnh, 32 nhóm. Lệnh có ⚠ (23 lệnh) là lệ
 | [PBS S3: ENOENT hoặc Permission denied với cache, không thấy backup](docs/cases/pve/pbs-s3-permission.md) | Tạo hoặc mount datastore S3 báo ENOENT hoặc Permission denied, backup lỗi, hoặc PBS mới không thấy bản backup cũ. |
 | [Console VM qua proxy không kết nối (màn hình đen, 401, 403, 404, 502, WebSocket đứt)](docs/cases/pve/console-proxy-fail.md) | Bấm Remote Console trên portal chỉ thấy màn hình đen, báo không kết nối, hoặc F12 > Network thấy vncproxy hoặc vncwebsocket lỗi (401, 403, 404, 502, không lên 101). |
 | [PVE host hỏng đĩa boot, không có backup cấu hình: kiểm kê và dựng lại node](docs/cases/pve/pve-host-rebuild-no-config-backup.md) | Node Proxmox không khởi động do hỏng ổ boot, không có bản backup cấu hình node; VM hoặc dịch vụ Ceph trên node cần được khôi phục. |
+| [Cài Proxmox VE qua IPMI/iDRAC/iLO: màn hình đen hoặc NO SIGNAL](docs/cases/pve/pve-install-no-signal.md) | Chọn Install Proxmox VE xong thì console IPMI/iDRAC đen hẳn hoặc báo NO SIGNAL; server vẫn bật, không có thông báo lỗi. |
+| [Cài lại OS một node: Shell trên GUI và migrate lỗi do SSH host key cũ](docs/cases/pve/pve-ssh-hostkey-after-reinstall.md) | Sau khi cài lại OS và join lại cùng tên: mở Shell node đó từ GUI node khác lỗi, migrate VM báo Host key verification failed hoặc REMOTE HOST IDENTIFICATION HAS CHANGED. |
 
 ## Runbook (quy trình thao tác từng bước)
 
@@ -106,6 +108,8 @@ Tài liệu cá nhân: 499 lệnh, 32 nhóm. Lệnh có ⚠ (23 lệnh) là lệ
 | [V2V VMware ESXi sang Proxmox bằng StarWind V2V Converter](docs/runbooks/rb-v2v-esxi.md) | Chuyển VM từ ESXi sang Proxmox bằng converter, kiểm thử trong môi trường cô lập và giữ nguyên nguồn để rollback. |
 | [Di chuyển VM giữa hai cluster Proxmox bằng remote migration](docs/runbooks/rb-pve-cross-cluster-migrate.md) | Di chuyển VM giữa hai cluster PVE độc lập bằng remote migration, kiểm soát quyền API, mapping network/storage và cutover. |
 | [Xóa node Proxmox khỏi cluster an toàn (VM, HA và Ceph)](docs/runbooks/rb-pve-remove-node.md) | Gỡ một node PVE khỏi cluster sau khi đã xử lý workload, HA và mọi dịch vụ Ceph gắn với node đó. |
+| [Backup cấu hình node Proxmox (pmxcfs, network, corosync) trước khi có sự cố](docs/runbooks/rb-pve-config-backup.md) | Có sẵn bản sao cấu hình của từng node để khi hỏng đĩa boot có thể dựng lại đúng hostname, IP, network và đối chiếu cấu hình cluster. |
+| [Khôi phục quorum MON Ceph khi chỉ còn 1 MON sống (sửa monmap)](docs/runbooks/rb-ceph-mon-recovery-monmap.md) | Đưa Ceph hoạt động lại khi đa số MON đã hỏng vĩnh viễn (không khởi động lại được) nhưng còn ít nhất một MON có dữ liệu tốt, bằng cách sửa monmap cho MON còn lại tự đủ quorum. |
 
 ## Bài viết chuyên đề
 
@@ -134,8 +138,8 @@ Tài liệu cá nhân: 499 lệnh, 32 nhóm. Lệnh có ⚠ (23 lệnh) là lệ
 | A4 | [Container (pct) và template](docs/proxmox/A04-containers-pct-and-templates.md) | 19 | Xem thông tin, Bật/tắt, Truy cập, Tạo mới, Cấu hình, Snapshot, Di chuyển (migrate), Xóa, Template |
 | A5 | [Storage (pvesm)](docs/proxmox/A05-storage-pvesm.md) | 11 | Trạng thái, Cấu hình, Dò tìm, Volume |
 | A6 | [Backup và khôi phục](docs/proxmox/A06-backup-and-restore.md) | 16 | vzdump, Khôi phục, Lịch chạy (job), PBS client, PBS server (chạy trên máy PBS), PBS server |
-| A7 | [HA và replication](docs/proxmox/A07-high-availability-and-replication.md) | 14 | Trạng thái, Tài nguyên HA, Nhóm, Di chuyển, Bảo trì, Dịch vụ, Replication |
-| A8 | [Mạng](docs/proxmox/A08-network.md) | 23 | Interface, Bridge, Bond, Cấu hình, NIC, Kiểm tra MTU, Băng thông, Cổng đang mở, Bắt gói, Đường đi mạng, Thiết bị lân cận, OVS, QoS |
+| A7 | [HA và replication](docs/proxmox/A07-high-availability-and-replication.md) | 19 | Trạng thái, Tài nguyên HA, Nhóm, Di chuyển, Bảo trì, Dịch vụ, Replication |
+| A8 | [Mạng](docs/proxmox/A08-network.md) | 25 | Interface, Bridge, Bond, Cấu hình, NIC, Kiểm tra MTU, Băng thông, Cổng đang mở, Bắt gói, Đường đi mạng, Thiết bị lân cận, OVS, QoS |
 | A9 | [Tường lửa](docs/proxmox/A09-firewall.md) | 5 | Trạng thái, Rule, Điều khiển |
 | A10 | [Ổ đĩa và filesystem](docs/proxmox/A10-disks-and-filesystems.md) | 17 | Kiểm kê, Mức sử dụng, NVMe, SMART, LVM, ZFS, IO, Đo hiệu năng, Xóa sạch đĩa |
 | A11 | [Phần cứng và hiệu năng](docs/proxmox/A11-hardware-and-performance.md) | 13 | CPU, Bộ nhớ, Tải hệ thống, Cảm biến, BMC, Log kernel |
@@ -148,16 +152,16 @@ Tài liệu cá nhân: 499 lệnh, 32 nhóm. Lệnh có ⚠ (23 lệnh) là lệ
 | ID | Nhóm | Lệnh | Gồm |
 |---|---|---:|---|
 | B1 | [Sức khỏe và trạng thái](docs/ceph/B01-health-and-status.md) | 14 | Tổng quan, Sức khỏe, Dung lượng, Phiên bản, Log, Crash, Thời gian, Báo cáo |
-| B2 | [MON](docs/ceph/B02-mon.md) | 8 | Trạng thái, Quorum, Admin socket, Bảo trì, Tính năng, Giao thức, Map |
+| B2 | [MON](docs/ceph/B02-mon.md) | 10 | Trạng thái, Quorum, Admin socket, Bảo trì, Tính năng, Giao thức, Map |
 | B3 | [MGR và module](docs/ceph/B03-mgr-and-modules.md) | 12 | Trạng thái, Điều khiển, Module, Cân bằng, IO, Tiến độ |
 | B4 | [Trạng thái OSD](docs/ceph/B04-osd-status.md) | 22 | Cây, Mức sử dụng, Trạng thái, Thông tin, Sức khỏe thiết bị, Hiệu năng, Ngưỡng đầy, Danh sách chặn |
 | B5 | [Cờ OSD và bảo trì](docs/ceph/B05-osd-flags-and-maintenance.md) | 15 | Cờ, Theo nhánh (subtree), Kiểm tra an toàn, Trạng thái, Trọng số |
-| B6 | [Vòng đời OSD và thiết bị](docs/ceph/B06-osd-lifecycle-and-devices.md) | 15 | Kiểm kê, Tạo mới, Thay thế, Gỡ bỏ, Xóa sạch đĩa, Dịch vụ, BlueStore, Bảo trì, Device class |
+| B6 | [Vòng đời OSD và thiết bị](docs/ceph/B06-osd-lifecycle-and-devices.md) | 18 | Kiểm kê, Tạo mới, Thay thế, Gỡ bỏ, Xóa sạch đĩa, Dịch vụ, BlueStore, Bảo trì, Device class |
 | B7 | [Daemon OSD và hiệu năng (admin socket)](docs/ceph/B07-osd-daemon-and-performance-admin-socket.md) | 9 | Thao tác (ops), Hiệu năng, Cấu hình, Đo hiệu năng, Heartbeat |
 | B8 | [CRUSH map](docs/ceph/B08-crush-map.md) | 19 | Xem, Rule, Bucket, File map |
 | B9 | [Pool](docs/ceph/B09-pools.md) | 18 | Xem, Tạo mới, Thiết lập, Tự co giãn PG, Hạn mức (quota), Đổi tên, Xóa, Mức sử dụng |
 | B10 | [Placement group (PG)](docs/ceph/B10-placement-groups.md) | 16 | Tóm tắt, Liệt kê, Ánh xạ, Chi tiết, Scrub, Sửa lỗi, Ưu tiên, Upmap |
-| B11 | [Recovery, scrub và tinh chỉnh cấu hình](docs/ceph/B11-recovery-scrub-and-config-tuning.md) | 11 | Cấu hình, Backfill, Phục hồi, mClock, Scrub |
+| B11 | [Recovery, scrub và tinh chỉnh cấu hình](docs/ceph/B11-recovery-scrub-and-config-tuning.md) | 12 | Cấu hình, Backfill, Phục hồi, mClock, Scrub |
 | B12 | [RBD (đĩa VM)](docs/ceph/B12-rbd-vm-disks.md) | 26 | Liệt kê, Thông tin, Snapshot, Nhân bản, Sao chép, Đổi kích thước, Dung lượng, Thùng rác, Xóa, Hiệu năng, Đo hiệu năng, Ánh xạ |
 | B13 | [RGW và S3 (radosgw-admin)](docs/ceph/B13-rgw-and-s3-radosgw-admin.md) | 33 | Dịch vụ, User, Khóa, Subuser, Hạn mức (quota), Bucket, Chia lại shard, Mức sử dụng, Vòng đời object, Dọn rác (GC), Cấu trúc zone, Pool index |
 | B14 | [CephFS](docs/ceph/B14-cephfs.md) | 8 | Trạng thái, Tạo mới, Subvolume, Chuyển dự phòng, Xóa |

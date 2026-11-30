@@ -104,4 +104,5 @@ pveceph purge
 
 ## Case và runbook dùng lệnh trong nhóm này
 
+- [Khôi phục quorum MON Ceph khi chỉ còn 1 MON sống (sửa monmap)](../runbooks/rb-ceph-mon-recovery-monmap.md)
 - [Thay đĩa OSD hỏng](../cases/ceph/osd-replace-disk.md)

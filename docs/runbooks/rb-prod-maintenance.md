@@ -73,6 +73,6 @@ ha-manager status
 
 ## Lưu ý
 
-Quên bỏ cờ sau bảo trì là lỗi hay gặp, xem case cờ bảo trì còn sót. Ngoài ra cần đủ RAM dự phòng (N+1) để các VM của một node chết vẫn chạy được trên node còn lại.
+Quên bỏ cờ sau bảo trì là lỗi hay gặp, xem case cờ bảo trì còn sót. Ngoài ra cần đủ RAM dự phòng (N+1) để các VM của một node chết vẫn chạy được trên node còn lại. Bộ 6 cờ (có norecover/nobackfill) chỉ phù hợp bảo trì MỘT node trong thời gian ngắn: khi node lên lại phải bỏ cờ ngay và chờ active+clean, không bảo trì node thứ hai khi cờ còn bật. Bảo trì có kế hoạch một node: có thể dùng ha-manager crm-command node-maintenance enable <node> (HA tự dời VM đi và đưa về sau). Từ PVE 9 có thêm ha-manager crm-command disarm-ha freeze / arm-ha để tạm vô hiệu HA cho cả cluster thay cho việc dừng tay pve-ha-lrm/pve-ha-crm.
 
 <!-- từ khóa: runbook bảo trì maintenance production tắt ha pve-ha-lrm pve-ha-crm ceph flags noout nobackfill norecover norebalance noscrub nodeep-scrub manage global flags -->

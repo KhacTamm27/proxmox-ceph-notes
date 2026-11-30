@@ -1,6 +1,6 @@
 # A8 · Mạng
 
-[← Mục lục](../../README.md) · Proxmox host · 23 lệnh · tên gốc: Network
+[← Mục lục](../../README.md) · Proxmox host · 25 lệnh · tên gốc: Network
 
 Ký hiệu: `[chỉ đọc]` chỉ xem trạng thái, không thay đổi hệ thống; `⚠ NGUY HIỂM` phá hủy hoặc ảnh hưởng dịch vụ; không ghi chú gì là lệnh có thay đổi cấu hình hoặc trạng thái, đọc kỹ trước khi chạy.
 
@@ -108,6 +108,14 @@ ss -tulpn
 # [chỉ đọc] Bắt gói tin theo host | Packet capture
 # từ khóa: bắt gói tcpdump capture
 tcpdump -i <if> -nn host <ip>
+
+# [chỉ đọc] Bắt 1 gói CDP để biết switch/cổng đang nối (switch Cisco) | Read CDP from switch (Cisco)
+# từ khóa: cdp switch port cổng nối tìm switch
+tcpdump -nvi <if> -s 1500 -c 1 ether dst 01:00:0c:cc:cc:cc
+
+# [chỉ đọc] Bắt 1 gói LLDP để biết switch/cổng đang nối | Read LLDP from switch
+# từ khóa: lldp switch port cổng nối tìm switch
+tcpdump -nvi <if> -s 1500 -c 1 ether proto 0x88cc
 ```
 
 ## Đường đi mạng (Path)
@@ -155,6 +163,7 @@ nft list ruleset
 - [Cấu hình mạng Proxmox: OVS/Linux bridge, bond, LACP và VLAN trunk](../cases/pve/pve-network-bridge-bond-vlan.md)
 - [Mạng Ceph: MTU không khớp, nghẽn hoặc rớt gói](../cases/ceph/network-mtu.md)
 - [Corosync link chập chờn, retransmit, node tự reboot (HA watchdog)](../cases/pve/corosync-flapping.md)
+- [Backup cấu hình node Proxmox (pmxcfs, network, corosync) trước khi có sự cố](../runbooks/rb-pve-config-backup.md)
 - [OSD down hoặc up/down liên tục (flapping)](../cases/ceph/osd-down-flapping.md)
 - [Slow ops / blocked requests (Ceph chậm, IO bị chặn)](../cases/ceph/slow-ops.md)
 - [Latency OSD cao, IOPS thấp do SSD consumer (không có PLP)](../cases/ceph/osd-latency-consumer-ssd.md)

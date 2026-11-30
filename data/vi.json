@@ -380,15 +380,15 @@
   "config reset"
  ],
  "ceph config set osd osd_max_backfills 1": [
-  "Giới hạn số backfill đồng thời để đỡ ảnh hưởng client",
+  "Giới hạn số backfill đồng thời để đỡ ảnh hưởng client (với mClock từ Quincy phải bật osd_mclock_override_recovery_settings mới có tác dụng)",
   "backfill chậm ảnh hưởng io throttle"
  ],
  "ceph config set osd osd_recovery_max_active 1": [
-  "Giới hạn số thao tác recovery đồng thời",
+  "Giới hạn số thao tác recovery đồng thời (cần override khi dùng mClock)",
   "recovery throttle"
  ],
  "ceph config set osd osd_recovery_sleep_ssd 0.1": [
-  "Làm chậm recovery trên SSD cho đỡ tải",
+  "Làm chậm recovery trên SSD cho đỡ tải (cần override khi dùng mClock)",
   "recovery ssd throttle"
  ],
  "ceph config set osd osd_mclock_profile high_client_ops": [
@@ -884,7 +884,7 @@
   "gỡ ha remove"
  ],
  "ha-manager groupadd <group> --nodes node1:2,node2:1": [
-  "Tạo nhóm HA (PVE 8)",
+  "Tạo nhóm HA (chỉ PVE 8; PVE 9 đã thay bằng HA rules)",
   "ha group nhóm ưu tiên node"
  ],
  "ha-manager migrate vm:<vmid> <node>": [
@@ -896,7 +896,7 @@
   "ha relocate"
  ],
  "ha-manager crm-command node-maintenance enable <node>": [
-  "Bật chế độ bảo trì node (PVE 8.2 trở lên)",
+  "Bật chế độ bảo trì node, HA tự dời VM đi (PVE 7.3 trở lên)",
   "bảo trì maintenance node ha"
  ],
  "ha-manager crm-command node-maintenance disable <node>": [
@@ -1914,5 +1914,57 @@
  "ceph osd unset noout": [
   "Trả về hoạt động bình thường",
   "gỡ noout xong bảo trì"
+ ],
+ "ha-manager rules add node-affinity <rule> --resources vm:<vmid> --nodes <node1>,<node2>": [
+  "Rule ưu tiên/giới hạn VM chạy trên các node (PVE 9, thay HA group)",
+  "ha rule affinity node group pve9 ưu tiên node"
+ ],
+ "ha-manager rules add resource-affinity <rule> --affinity negative --resources vm:<vmid1>,vm:<vmid2>": [
+  "Rule tách hai VM ra hai node khác nhau (PVE 9), ví dụ hai web/DC dự phòng",
+  "ha anti affinity tách vm keep separate pve9"
+ ],
+ "ha-manager rules config": [
+  "Xem các HA rule đã khai báo (PVE 9)",
+  "ha rule affinity xem"
+ ],
+ "ha-manager crm-command disarm-ha freeze": [
+  "Tạm vô hiệu HA toàn cluster, giữ nguyên trạng thái dịch vụ (PVE 9), dùng khi bảo trì switch/mạng",
+  "ha disarm freeze bảo trì toàn cluster fencing"
+ ],
+ "ha-manager crm-command arm-ha": [
+  "Bật lại HA sau khi disarm (PVE 9)",
+  "ha arm bật lại sau bảo trì"
+ ],
+ "ceph config set osd osd_mclock_override_recovery_settings true": [
+  "Cho phép tự đặt osd_max_backfills/osd_recovery_* khi dùng mClock",
+  "mclock override backfill recovery giới hạn"
+ ],
+ "ceph-volume lvm prepare --bluestore --data /dev/<dev> --crush-device-class <class>": [
+  "Chuẩn bị OSD với device class tùy chọn (GUI chỉ có hdd/ssd/nvme); sau đó activate",
+  "osd device class tùy chọn prepare ceph-volume"
+ ],
+ "ceph-volume lvm activate --bluestore <osd-id> <osd-fsid>": [
+  "Kích hoạt OSD đã prepare",
+  "osd activate ceph-volume"
+ ],
+ "ceph config set osd osd_crush_initial_weight 0": [
+  "OSD mới vào với weight 0, tự tăng dần bằng crush reweight để kiểm soát rebalance",
+  "thêm osd weight 0 rebalance từ từ"
+ ],
+ "ceph-mon -i <mon-id> --extract-monmap /tmp/monmap": [
+  "Xuất monmap từ MON đã dừng (khôi phục quorum)",
+  "monmap extract khôi phục mon quorum"
+ ],
+ "monmaptool --print /tmp/monmap": [
+  "Xem nội dung file monmap",
+  "monmap xem"
+ ],
+ "tcpdump -nvi <if> -s 1500 -c 1 ether dst 01:00:0c:cc:cc:cc": [
+  "Bắt 1 gói CDP để biết switch/cổng đang nối (switch Cisco)",
+  "cdp switch port cổng nối tìm switch"
+ ],
+ "tcpdump -nvi <if> -s 1500 -c 1 ether proto 0x88cc": [
+  "Bắt 1 gói LLDP để biết switch/cổng đang nối",
+  "lldp switch port cổng nối tìm switch"
  ]
 }

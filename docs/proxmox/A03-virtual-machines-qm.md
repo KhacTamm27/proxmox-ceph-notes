@@ -220,3 +220,4 @@ qemu-img convert -f vmdk -O raw <src.vmdk> <dst.raw>
 - [Một node chết hẳn (hỏng phần cứng): khôi phục dịch vụ](../cases/pve/node-dead-recovery.md)
 - [Backup vzdump lỗi hoặc treo](../cases/pve/backup-fail.md)
 - [local-lvm (thin pool) đầy](../cases/pve/lvm-thin-full.md)
+- [Cài lại OS một node: Shell trên GUI và migrate lỗi do SSH host key cũ](../cases/pve/pve-ssh-hostkey-after-reinstall.md)

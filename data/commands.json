@@ -963,8 +963,24 @@
      "items": [
       {
        "c": "ha-manager groupadd <group> --nodes node1:2,node2:1",
-       "p": "Create HA group (PVE 8)",
+       "p": "Create HA group (PVE 8 only; PVE 9 uses rules)",
        "d": false
+      },
+      {
+       "c": "ha-manager rules add node-affinity <rule> --resources vm:<vmid> --nodes <node1>,<node2>",
+       "p": "Node affinity rule (PVE 9)",
+       "d": false
+      },
+      {
+       "c": "ha-manager rules add resource-affinity <rule> --affinity negative --resources vm:<vmid1>,vm:<vmid2>",
+       "p": "Keep VMs apart (PVE 9)",
+       "d": false
+      },
+      {
+       "c": "ha-manager rules config",
+       "p": "List HA rules (PVE 9)",
+       "d": false,
+       "r": true
       }
      ]
     },
@@ -988,12 +1004,22 @@
      "items": [
       {
        "c": "ha-manager crm-command node-maintenance enable <node>",
-       "p": "Maintenance mode (PVE 8.2+)",
+       "p": "Maintenance mode (PVE 7.3+)",
        "d": false
       },
       {
        "c": "ha-manager crm-command node-maintenance disable <node>",
        "p": "Leave maintenance mode",
+       "d": false
+      },
+      {
+       "c": "ha-manager crm-command disarm-ha freeze",
+       "p": "Disarm HA cluster-wide (PVE 9)",
+       "d": false
+      },
+      {
+       "c": "ha-manager crm-command arm-ha",
+       "p": "Re-arm HA (PVE 9)",
        "d": false
       }
      ]
@@ -1177,6 +1203,18 @@
       {
        "c": "tcpdump -i <if> -nn host <ip>",
        "p": "Packet capture",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "tcpdump -nvi <if> -s 1500 -c 1 ether dst 01:00:0c:cc:cc:cc",
+       "p": "Read CDP from switch (Cisco)",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "tcpdump -nvi <if> -s 1500 -c 1 ether proto 0x88cc",
+       "p": "Read LLDP from switch",
        "d": false,
        "r": true
       }
@@ -2047,6 +2085,17 @@
        "p": "Export MON map",
        "d": false,
        "r": true
+      },
+      {
+       "c": "ceph-mon -i <mon-id> --extract-monmap /tmp/monmap",
+       "p": "Extract monmap (MON stopped)",
+       "d": false
+      },
+      {
+       "c": "monmaptool --print /tmp/monmap",
+       "p": "Print monmap file",
+       "d": false,
+       "r": true
       }
      ]
     }
@@ -2363,7 +2412,7 @@
       {
        "c": "ceph osd set pause / ceph osd unset pause",
        "p": "Pause all client IO (emergency)",
-       "d": false
+       "d": true
       }
      ]
     },
@@ -2468,6 +2517,21 @@
       {
        "c": "ceph-volume lvm activate --all",
        "p": "Activate OSDs after reboot",
+       "d": false
+      },
+      {
+       "c": "ceph-volume lvm prepare --bluestore --data /dev/<dev> --crush-device-class <class>",
+       "p": "Prepare OSD with custom device class",
+       "d": false
+      },
+      {
+       "c": "ceph-volume lvm activate --bluestore <osd-id> <osd-fsid>",
+       "p": "Activate a prepared OSD",
+       "d": false
+      },
+      {
+       "c": "ceph config set osd osd_crush_initial_weight 0",
+       "p": "New OSDs join with weight 0",
        "d": false
       }
      ]
@@ -3125,6 +3189,11 @@
       {
        "c": "ceph config set osd osd_mclock_profile high_recovery_ops",
        "p": "Favor recovery (Quincy and later)",
+       "d": false
+      },
+      {
+       "c": "ceph config set osd osd_mclock_override_recovery_settings true",
+       "p": "Allow manual recovery/backfill limits under mClock",
        "d": false
       }
      ]

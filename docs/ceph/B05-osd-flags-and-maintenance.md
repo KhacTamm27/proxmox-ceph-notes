@@ -29,7 +29,7 @@ ceph osd set norecover / ceph osd unset norecover
 # từ khóa: scrub dừng cao điểm chậm
 ceph osd set noscrub / ceph osd set nodeep-scrub
 
-# Dừng toàn bộ IO của client (khẩn cấp) | Pause all client IO (emergency)
+# ⚠ NGUY HIỂM: Dừng toàn bộ IO của client (khẩn cấp) | Pause all client IO (emergency)
 # từ khóa: pause dừng io khẩn cấp
 ceph osd set pause / ceph osd unset pause
 ```
