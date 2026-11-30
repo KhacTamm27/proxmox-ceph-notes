@@ -88,8 +88,8 @@
   "quota dung lượng pool"
  ],
  "ceph versions": [
-  "Phiên bản các daemon, kiểm tra lệch version khi nâng cấp",
-  "version nâng cấp upgrade mixed"
+  "Phiên bản các daemon Ceph đang chạy (kể cả RGW)",
+  "phiên bản ceph version rgw"
  ],
  "ceph fsid": [
   "Lấy ID của cluster",
@@ -1966,5 +1966,257 @@
  "tcpdump -nvi <if> -s 1500 -c 1 ether proto 0x88cc": [
   "Bắt 1 gói LLDP để biết switch/cổng đang nối",
   "lldp switch port cổng nối tìm switch"
+ ],
+ "systemctl restart ceph-radosgw@rgw.<name>": [
+  "Khởi động lại một RGW (nhiều RGW sau load balancer thì làm lần lượt)",
+  "restart rgw khởi động lại s3 gateway"
+ ],
+ "journalctl -u ceph-radosgw@rgw.<name> --since \"30 min ago\"": [
+  "Log RGW 30 phút gần nhất",
+  "log rgw lỗi s3 gateway journal"
+ ],
+ "ceph config dump | grep rgw": [
+  "Các tùy chọn RGW đang đặt tập trung",
+  "cấu hình rgw config option"
+ ],
+ "ceph config get client.rgw rgw_dynamic_resharding": [
+  "Dynamic resharding có đang bật không",
+  "dynamic reshard tự động chia shard"
+ ],
+ "ceph config get client.rgw rgw_max_objs_per_shard": [
+  "Ngưỡng object mỗi shard index (mặc định 100000)",
+  "số object mỗi shard large omap"
+ ],
+ "ceph config set client.rgw <option> <value>": [
+  "Đổi tùy chọn RGW (cần restart RGW với nhiều tùy chọn)",
+  "đổi cấu hình rgw"
+ ],
+ "radosgw-admin user rename --uid=<uid> --new-uid=<new-uid>": [
+  "Đổi UID của user (bucket đi theo)",
+  "đổi tên user s3 rename uid"
+ ],
+ "radosgw-admin user stats --uid=<uid> --sync-stats": [
+  "Tính lại dung lượng và số object của user (số liệu quota dùng)",
+  "dung lượng user thống kê quota stats"
+ ],
+ "radosgw-admin user check --uid=<uid>": [
+  "Kiểm tra tính nhất quán thông tin user",
+  "kiểm tra user lỗi"
+ ],
+ "radosgw-admin caps add --uid=<uid> --caps=\"users=read;buckets=read;usage=read\"": [
+  "Cấp quyền Admin Ops API cho user (exporter, dashboard); chỉ cấp read nếu chỉ giám sát",
+  "caps admin api exporter dashboard quyền"
+ ],
+ "radosgw-admin caps rm --uid=<uid> --caps=\"users=*;buckets=*\"": [
+  "Thu hồi quyền Admin Ops API",
+  "thu hồi caps quyền admin"
+ ],
+ "radosgw-admin user modify --uid=<uid> --system": [
+  "Đặt user hệ thống, dùng cho đồng bộ multisite; không cấp cho user thường",
+  "system user multisite sync"
+ ],
+ "radosgw-admin bucket list --bucket=<bucket> --max-entries=<n>": [
+  "Liệt kê object trong bucket (giới hạn số dòng)",
+  "liệt kê object trong bucket list object"
+ ],
+ "radosgw-admin object stat --bucket=<bucket> --object=<object>": [
+  "Metadata của một object (kích thước, manifest, etag)",
+  "thông tin object metadata"
+ ],
+ "radosgw-admin metadata get bucket:<bucket>": [
+  "Bucket id, owner, thời điểm tạo",
+  "bucket id owner metadata"
+ ],
+ "radosgw-admin bucket link --bucket=<bucket> --uid=<uid>": [
+  "Gắn bucket sang user khác (bước 1 chuyển chủ)",
+  "chuyển bucket sang user link"
+ ],
+ "radosgw-admin bucket chown --bucket=<bucket> --uid=<uid>": [
+  "Đổi owner của object/ACL sau khi link (bước 2)",
+  "đổi chủ bucket chown owner"
+ ],
+ "radosgw-admin bucket unlink --bucket=<bucket> --uid=<uid>": [
+  "Gỡ bucket khỏi user (bucket vẫn còn)",
+  "gỡ bucket khỏi user unlink"
+ ],
+ "radosgw-admin bucket check --bucket=<bucket> --check-objects --fix": [
+  "Sửa index bucket; chạy không --fix trước để xem (có từ lâu; Reef thêm bucket check olh/unlinked)",
+  "sửa index bucket fix"
+ ],
+ "radosgw-admin bi list --bucket=<bucket> --max-entries=<n>": [
+  "Xem entry index thô khi index lệch",
+  "index thô bi list debug"
+ ],
+ "radosgw-admin reshard add --bucket=<bucket> --num-shards=<n>": [
+  "Xếp lịch reshard bucket",
+  "lên lịch reshard"
+ ],
+ "radosgw-admin reshard process": [
+  "Chạy hàng đợi reshard ngay",
+  "chạy reshard"
+ ],
+ "radosgw-admin reshard cancel --bucket=<bucket>": [
+  "Hủy reshard đang chờ",
+  "hủy reshard"
+ ],
+ "radosgw-admin reshard stale-instances list": [
+  "Instance index cũ còn sót sau reshard (nguồn large omap) (có từ Luminous 12.2.11/Mimic)",
+  "stale instances large omap sau reshard"
+ ],
+ "radosgw-admin reshard stale-instances rm": [
+  "Xóa instance index cũ; KHÔNG dùng trên cụm multisite",
+  "xóa stale instances"
+ ],
+ "radosgw-admin quota set --quota-scope=bucket --bucket=<bucket> --max-size=<bytes>": [
+  "Quota riêng cho một bucket (khác với mặc định theo user)",
+  "quota một bucket"
+ ],
+ "radosgw-admin quota disable --quota-scope=user --uid=<uid>": [
+  "Tắt quota của user",
+  "tắt quota"
+ ],
+ "radosgw-admin global quota get": [
+  "Xem quota toàn cục",
+  "quota toàn cục global"
+ ],
+ "radosgw-admin ratelimit set --ratelimit-scope=user --uid=<uid> --max-read-ops=<n> --max-write-ops=<n>": [
+  "Giới hạn số thao tác đọc/ghi mỗi phút của user (Quincy+), sau đó ratelimit enable",
+  "giới hạn tốc độ rate limit chặn user spam"
+ ],
+ "radosgw-admin ratelimit enable --ratelimit-scope=user --uid=<uid>": [
+  "Bật giới hạn tốc độ cho user (Quincy+)",
+  "bật rate limit"
+ ],
+ "radosgw-admin usage show --uid=<uid> --start-date=<YYYY-MM-DD> --end-date=<YYYY-MM-DD>": [
+  "Usage theo khoảng ngày (cần rgw_enable_usage_log)",
+  "usage theo ngày băng thông"
+ ],
+ "radosgw-admin usage trim --uid=<uid> --end-date=<YYYY-MM-DD>": [
+  "Xóa usage log cũ của user; không kèm --uid là xóa của mọi user",
+  "dọn usage log exporter chậm"
+ ],
+ "radosgw-admin gc process --include-all": [
+  "Dọn rác cả mục chưa tới hạn (giải phóng chỗ gấp)",
+  "dọn rác gc ngay giải phóng dung lượng"
+ ],
+ "radosgw-admin lc get --bucket=<bucket>": [
+  "Xem rule lifecycle của bucket",
+  "lifecycle rule bucket"
+ ],
+ "radosgw-admin lc process --bucket=<bucket>": [
+  "Chạy lifecycle ngay cho một bucket",
+  "chạy lifecycle một bucket"
+ ],
+ "radosgw-admin zonegroup placement list": [
+  "Các placement target/storage class",
+  "placement storage class"
+ ],
+ "radosgw-admin zone placement list": [
+  "Pool data/index/extra của từng placement",
+  "pool của placement"
+ ],
+ "radosgw-admin bucket radoslist --bucket=<bucket>": [
+  "Danh sách object RADOS của bucket (nền cho tìm orphan)",
+  "radoslist orphan"
+ ],
+ "rgw-orphan-list <data-pool>": [
+  "Liệt kê object RADOS mồ côi (rất chậm, không tự xóa) (Octopus trở lên)",
+  "orphan object mồ côi dư dung lượng"
+ ],
+ "radosgw-admin bucket rewrite --bucket=<bucket>": [
+  "Ghi lại toàn bộ object (đổi placement/nén); tốn IO",
+  "rewrite object đổi nén placement"
+ ],
+ "radosgw-admin zonegroup list": [
+  "Liệt kê zonegroup",
+  "zonegroup multisite"
+ ],
+ "radosgw-admin data sync status --source-zone=<zone> --shard-id=<n>": [
+  "Chi tiết một shard data sync bị tụt",
+  "shard tụt data sync behind"
+ ],
+ "radosgw-admin bucket sync status --bucket=<bucket>": [
+  "Trạng thái sync của một bucket",
+  "bucket không sync"
+ ],
+ "radosgw-admin sync error list": [
+  "Danh sách lỗi sync gần đây",
+  "lỗi sync multisite error"
+ ],
+ "ceph daemon client.rgw.<name> perf dump": [
+  "Bộ đếm sync (fetch bytes, lỗi, độ trễ) qua admin socket, chạy trên node RGW",
+  "hiệu năng sync perf counter"
+ ],
+ "radosgw-admin period update --commit": [
+  "Áp thay đổi realm/zonegroup/zone (bắt buộc sau khi sửa)",
+  "commit period áp cấu hình multisite"
+ ],
+ "radosgw-admin realm pull --url=<primary-endpoint> --access-key=<key> --secret=<secret>": [
+  "Kéo realm về zone phụ (dùng key system user; không lưu vào history)",
+  "realm pull zone phụ secondary"
+ ],
+ "radosgw-admin zone modify --rgw-zone=<zone> --endpoints=<url>": [
+  "Đổi endpoint của zone, sau đó period update --commit",
+  "đổi endpoint zone"
+ ],
+ "radosgw-admin bucket sync run --bucket=<bucket> --source-zone=<zone>": [
+  "Chạy sync ngay cho một bucket",
+  "ép sync bucket"
+ ],
+ "radosgw-admin sync error trim": [
+  "Dọn danh sách lỗi sync cũ sau khi đã xử lý",
+  "dọn lỗi sync"
+ ],
+ "radosgw-admin bucket sync disable --bucket=<bucket> / radosgw-admin bucket sync enable --bucket=<bucket>": [
+  "Tạm dừng hoặc bật lại sync một bucket",
+  "tắt bật sync bucket"
+ ],
+ "radosgw-admin data sync init --source-zone=<zone>": [
+  "Ép full sync lại từ đầu rồi restart RGW; tốn băng thông, biện pháp cuối",
+  "full sync lại từ đầu init"
+ ],
+ "radosgw-admin metadata sync init": [
+  "Ép đồng bộ lại metadata (user, bucket) từ zone master",
+  "metadata sync init"
+ ],
+ "radosgw-admin --help | grep -i <keyword>": [
+  "Kiểm tra lệnh/tùy chọn có trên bản Ceph đang chạy không (vd ratelimit, stale)",
+  "help kiểm tra lệnh phiên bản có hỗ trợ không"
+ ],
+ "radosgw-admin metadata list user": [
+  "Liệt kê UID dạng JSON gọn, dùng trong script",
+  "liệt kê user json script"
+ ],
+ "radosgw-admin ratelimit get --ratelimit-scope=user --uid=<uid>": [
+  "Xem giới hạn tốc độ đang đặt cho user (Quincy+)",
+  "xem rate limit user giới hạn tốc độ"
+ ],
+ "radosgw-admin ratelimit disable --ratelimit-scope=user --uid=<uid>": [
+  "Gỡ (tắt) giới hạn tốc độ của user",
+  "tắt rate limit gỡ giới hạn"
+ ],
+ "radosgw-admin ratelimit set --ratelimit-scope=bucket --bucket=<bucket> --max-read-ops=<n> --max-write-ops=<n>": [
+  "Giới hạn số thao tác đọc/ghi mỗi phút của một bucket (Quincy+)",
+  "rate limit bucket giới hạn tốc độ bucket"
+ ],
+ "radosgw-admin ratelimit enable --ratelimit-scope=bucket --bucket=<bucket>": [
+  "Bật giới hạn tốc độ cho bucket",
+  "bật rate limit bucket"
+ ],
+ "radosgw-admin ratelimit get --ratelimit-scope=bucket --bucket=<bucket>": [
+  "Xem giới hạn tốc độ của bucket",
+  "xem rate limit bucket"
+ ],
+ "radosgw-admin global ratelimit get": [
+  "Xem giới hạn tốc độ toàn cục (user, bucket, ẩn danh)",
+  "rate limit toàn cục global"
+ ],
+ "radosgw-admin global ratelimit set --ratelimit-scope=anonymous --max-read-ops=<n>": [
+  "Giới hạn truy cập ẩn danh (bucket public); áp dụng sau khi restart RGW",
+  "giới hạn truy cập ẩn danh anonymous public"
+ ],
+ "radosgw-admin global ratelimit enable --ratelimit-scope=anonymous": [
+  "Bật giới hạn toàn cục cho truy cập ẩn danh",
+  "bật rate limit toàn cục"
  ]
 }

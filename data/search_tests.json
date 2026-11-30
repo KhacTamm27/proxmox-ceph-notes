@@ -79,5 +79,10 @@
  {"q": "firewall", "top_lesson": "firewall-basic"},
  {"q": "sdn", "top_lesson": "sdn-zones"},
  {"q": "2 node", "top_lesson": "quorum-qdevice"},
- {"q": "người mới", "top_lesson": "plan-cluster"}
+ {"q": "người mới", "top_lesson": "plan-cluster"},
+ {"q": "rate limit user s3", "top_command": "radosgw-admin ratelimit set --ratelimit-scope=user --uid=<uid> --max-read-ops=<n> --max-write-ops=<n>"},
+ {"q": "chuyển bucket sang user khác", "top_command": "radosgw-admin bucket link --bucket=<bucket> --uid=<uid>"},
+ {"q": "sync error", "top_command": "radosgw-admin sync error list"},
+ {"q": "period commit", "top_command": "radosgw-admin period update --commit"},
+ {"q": "usage trim", "top_command": "radosgw-admin usage trim --uid=<uid> --end-date=<YYYY-MM-DD>"}
 ]

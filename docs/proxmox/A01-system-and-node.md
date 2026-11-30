@@ -131,6 +131,7 @@ proxmox-boot-tool kernel pin <version>
 - [Clock skew trên MON (lệch giờ)](../cases/ceph/clock-skew.md)
 - [GUI Proxmox bị đăng xuất liên tục hoặc không đăng nhập được](../cases/pve/pve-gui-logout.md)
 - [RGW/S3 trả 403 (AccessDenied, SignatureDoesNotMatch, QuotaExceeded)](../cases/ceph/rgw-403.md)
+- [Bảng mã lỗi S3 thường gặp từ RGW và cách xử lý](../cases/ceph/rgw-s3-error-codes.md)
 - [Bảo trì hoặc reboot một node Proxmox + Ceph](../cases/pve/node-maintenance.md)
 - [Di chuyển VM giữa hai cluster Proxmox bằng remote migration](../runbooks/rb-pve-cross-cluster-migrate.md)
 - [Xóa node hỏng và join lại cùng tên (node ma xám trong GUI)](../cases/pve/ghost-node-rejoin.md)

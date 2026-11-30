@@ -160,7 +160,8 @@
     "related": [
       "large-omap",
       "rgw-403",
-      "rgw-view-s3-keys"
+      "rgw-view-s3-keys",
+      "rgw-s3-error-codes"
     ]
   },
   "mon-down": {
@@ -286,7 +287,8 @@
     "related": [
       "large-omap",
       "rgw-503",
-      "rgw-view-s3-keys"
+      "rgw-view-s3-keys",
+      "rgw-s3-error-codes"
     ]
   },
   "rgw-view-s3-keys": {
@@ -664,6 +666,41 @@
       "ghost-node-rejoin",
       "pve-host-rebuild-no-config-backup",
       "migrate-fail"
+    ]
+  },
+  "rgw-multisite-sync-lag": {
+    "group": "RGW/S3",
+    "severity": "Cảnh báo",
+    "error_line": "sync status: data is behind on N shards / (13) Permission denied / failed to sync object",
+    "applies_to": "Ceph Reef, Squid",
+    "verified": false,
+    "related": [
+      "rgw-503",
+      "rgw-403",
+      "clock-skew"
+    ]
+  },
+  "rgw-s3-error-codes": {
+    "group": "RGW/S3",
+    "severity": "Hướng dẫn",
+    "error_line": "InvalidAccessKeyId, NoSuchBucket, BucketAlreadyExists, TooManyBuckets, EntityTooLarge, RequestTimeTooSkewed",
+    "applies_to": "Ceph Reef, Squid",
+    "verified": false,
+    "related": [
+      "rgw-403",
+      "rgw-503",
+      "rgw-view-s3-keys"
+    ]
+  },
+  "rgw-pool-space-gap": {
+    "group": "RGW/S3",
+    "severity": "Hướng dẫn",
+    "error_line": "Pool buckets.data lớn hơn tổng bucket stats; xóa object không giảm dung lượng",
+    "applies_to": "Ceph Reef, Squid",
+    "verified": false,
+    "related": [
+      "nearfull-full",
+      "large-omap"
     ]
   }
 }

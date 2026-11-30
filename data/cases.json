@@ -561,7 +561,7 @@
  {
   "id": "large-omap",
   "title": "Large omap objects (thường do bucket index RGW)",
-  "tags": "ceph large omap objects rgw bucket index shard reshard cảnh báo",
+  "tags": "ceph large omap objects rgw bucket index shard reshard cảnh báo stale instances sau reshard vẫn còn cảnh báo",
   "topics": [
    "rgw",
    "ceph"
@@ -588,13 +588,20 @@
     ]
    },
    {
+    "t": "Đã reshard mà cảnh báo vẫn còn: tìm instance index cũ còn sót sau reshard; chỉ xóa khi cụm KHÔNG dùng multisite",
+    "cmds": [
+     "radosgw-admin reshard stale-instances list",
+     "radosgw-admin reshard stale-instances rm"
+    ]
+   },
+   {
     "t": "Cảnh báo chỉ hết sau khi deep-scrub PG chứa object cũ",
     "cmds": [
      "ceph pg deep-scrub <pgid>"
     ]
    }
   ],
-  "notes": "Chọn số shard theo số object dự kiến (khoảng 100 nghìn object mỗi shard là mức tham khảo). Nếu pool khác RGW, tìm nguyên nhân omap ở ứng dụng đang dùng pool đó.",
+  "notes": "Chọn số shard theo số object dự kiến (khoảng 100 nghìn object mỗi shard là mức tham khảo). Nếu pool khác RGW, tìm nguyên nhân omap ở ứng dụng đang dùng pool đó. Với multisite trước Reef không reshard động được; từ Reef cần bật feature resharding của zonegroup. Không chạy stale-instances rm trên cụm multisite (có thể xóa index mà zone khác còn cần).",
   "scope": "ceph"
  },
  {
@@ -3928,6 +3935,515 @@
    {
     "t": "Ceph docs: Monitor store failures, recovery using OSDs",
     "u": "https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/"
+   }
+  ]
+ },
+ {
+  "id": "rgw-multisite-sync-lag",
+  "scope": "ceph",
+  "title": "RGW multisite không đồng bộ: sync tụt shard, sync error, permission denied",
+  "tags": "rgw multisite sync không đồng bộ tụt shard behind shards recovering sync error data sync bucket sync realm pull permission denied 13 operation canceled 125 failed to sync object zone secondary primary s3 hai site",
+  "topics": [
+   "rgw"
+  ],
+  "symptoms": "radosgw-admin sync status báo data/metadata is behind on N shards hoặc recovering kéo dài; object mới ở site chính không thấy ở site phụ; log RGW có failed to sync object, Operation canceled hoặc Permission denied.",
+  "causes": "Mạng/endpoint giữa hai zone lỗi, key của system user lệch giữa các zone, period chưa commit sau khi đổi cấu hình, RGW chưa restart sau khi đổi realm, hoặc một vài bucket lỗi riêng.",
+  "steps": [
+   {
+    "t": "Xem tổng quan: shard nào tụt, có recovering hay không (recovering là đang tự retry, chưa cần can thiệp)",
+    "cmds": [
+     "radosgw-admin sync status"
+    ]
+   },
+   {
+    "t": "Xem danh sách lỗi sync và log RGW để biết bucket/object nào lỗi",
+    "cmds": [
+     "radosgw-admin sync error list",
+     "journalctl -u ceph-radosgw@rgw.<name> --since \"30 min ago\""
+    ]
+   },
+   {
+    "t": "Đi sâu một shard tụt hoặc một bucket cụ thể",
+    "cmds": [
+     "radosgw-admin data sync status --source-zone=<zone> --shard-id=<n>",
+     "radosgw-admin bucket sync status --bucket=<bucket>"
+    ]
+   },
+   {
+    "t": "Kiểm tra endpoint và kết nối giữa hai zone (curl tới endpoint zone kia phải trả về XML)",
+    "cmds": [
+     "radosgw-admin zonegroup get",
+     "curl -s <zone-endpoint>"
+    ]
+   },
+   {
+    "t": "Permission denied (13): so access/secret của system user trong zone get với user info ở site chính; sửa xong thì commit period và restart RGW ở cả hai site",
+    "cmds": [
+     "radosgw-admin zone get",
+     "radosgw-admin period update --commit",
+     "systemctl restart ceph-radosgw@rgw.<name>"
+    ]
+   },
+   {
+    "t": "Một bucket kẹt: ép sync riêng bucket đó, theo dõi lại",
+    "cmds": [
+     "radosgw-admin bucket sync run --bucket=<bucket> --source-zone=<zone>",
+     "radosgw-admin bucket sync status --bucket=<bucket>"
+    ]
+   },
+   {
+    "t": "Sau khi đã xử lý, dọn lỗi cũ để lần sau nhìn rõ lỗi mới",
+    "cmds": [
+     "radosgw-admin sync error trim"
+    ]
+   },
+   {
+    "t": "Biện pháp cuối (cả zone lệch nặng, đã xác định nguyên nhân): ép full sync lại từ zone nguồn rồi restart RGW ở zone đích; rất tốn băng thông, làm ngoài giờ",
+    "cmds": [
+     "radosgw-admin data sync init --source-zone=<zone>",
+     "systemctl restart ceph-radosgw@rgw.<name>"
+    ]
+   }
+  ],
+  "quick_reference": [
+   {
+    "title": "failed to sync bucket instance: (125) Operation canceled",
+    "text": "Mất kết nối giữa hai zone; kiểm tra mạng, endpoint, firewall."
+   },
+   {
+    "title": "data sync: ERROR: failure in sync, backing out (sync_status=2)",
+    "text": "ENOENT: object đã bị xóa trước khi kịp sync, thường bỏ qua được."
+   },
+   {
+    "title": "data sync: ERROR: failed to sync object",
+    "text": "Không lấy được object từ RGW zone kia hoặc không ghi được vào RADOS; tự retry, xem sync error list."
+   },
+   {
+    "title": "failed to fetch remote data log info: ret=11",
+    "text": "EAGAIN từ phía RGW kia, tự retry; chỉ xử lý nếu kéo dài."
+   },
+   {
+    "title": "meta sync: failed to read mdlog info (2) No such file or directory",
+    "text": "Shard mdlog chưa được tạo, không có gì để sync; không phải lỗi."
+   },
+   {
+    "title": "(13) Permission denied khi realm pull hoặc sync",
+    "text": "Key system user lệch giữa các zone, hoặc đổi realm ở zone master mà RGW chưa restart."
+   },
+   {
+    "title": "EBUSY",
+    "text": "Sync đang chạy ở RGW khác; bình thường."
+   },
+   {
+    "title": "bucket sync status vẫn báo tụt dù dữ liệu đã khớp",
+    "text": "Ghi thử một object nhỏ vào bucket để trạng thái cập nhật."
+   }
+  ],
+  "notes": "Trên Proxmox, RGW chạy bằng systemd (ceph-radosgw@rgw.<name>), không có lệnh ceph orch như cephadm. data sync init và metadata sync init không xóa dữ liệu nhưng ép đồng bộ lại toàn bộ; Red Hat khuyên liên hệ hỗ trợ trước khi chạy trên production. Không ghi access/secret của system user vào tài liệu hoặc lịch sử shell (realm pull nhận key trên dòng lệnh).",
+  "refs": [
+   {
+    "t": "Ceph docs: Multi-site",
+    "u": "https://docs.ceph.com/en/latest/radosgw/multisite/"
+   },
+   {
+    "t": "Ceph docs: radosgw-admin",
+    "u": "https://docs.ceph.com/en/latest/man/8/radosgw-admin/"
+   }
+  ]
+ },
+ {
+  "id": "rgw-s3-error-codes",
+  "scope": "ceph",
+  "title": "Bảng mã lỗi S3 thường gặp từ RGW và cách xử lý",
+  "tags": "s3 error code mã lỗi s3 InvalidAccessKeyId NoSuchBucket NoSuchKey BucketAlreadyExists TooManyBuckets EntityTooLarge RequestTimeTooSkewed SlowDown QuotaExceeded AccessDenied SignatureDoesNotMatch 400 403 404 409 503 multipart",
+  "topics": [
+   "rgw"
+  ],
+  "symptoms": "Ứng dụng hoặc client S3 (aws cli, rclone, s3cmd, PBS) báo một mã lỗi S3 cụ thể khi tạo bucket, upload hoặc đọc object.",
+  "causes": "Mỗi mã lỗi S3 chỉ ra một nhóm nguyên nhân riêng: sai key, sai endpoint hoặc kiểu địa chỉ bucket, lệch giờ, vượt hạn mức, tên bucket trùng, object quá lớn cho một lần PUT, hoặc RGW đang quá tải.",
+  "steps": [
+   {
+    "t": "Xác định user đang dùng key nào và trạng thái user",
+    "cmds": [
+     "radosgw-admin user list",
+     "radosgw-admin user info --uid=<uid>"
+    ]
+   },
+   {
+    "t": "Kiểm tra bucket tồn tại, owner và số liệu",
+    "cmds": [
+     "radosgw-admin bucket stats --bucket=<bucket>",
+     "radosgw-admin metadata get bucket:<bucket>"
+    ]
+   },
+   {
+    "t": "Lệch giờ: so giờ client và node RGW (cho phép lệch tối đa khoảng 15 phút)",
+    "cmds": [
+     "timedatectl",
+     "chronyc tracking"
+    ]
+   },
+   {
+    "t": "Hạn mức: xem quota và số bucket của user",
+    "cmds": [
+     "radosgw-admin user stats --uid=<uid> --sync-stats"
+    ]
+   },
+   {
+    "t": "Xem log RGW đúng thời điểm lỗi để biết request nào bị từ chối",
+    "cmds": [
+     "journalctl -u ceph-radosgw@rgw.<name> --since \"30 min ago\""
+    ]
+   }
+  ],
+  "quick_reference": [
+   {
+    "title": "403 InvalidAccessKeyId",
+    "text": "Access key không tồn tại ở RGW này: sai key, user bị xóa, hoặc client trỏ nhầm endpoint/zone."
+   },
+   {
+    "title": "403 SignatureDoesNotMatch",
+    "text": "Sai secret, lệch giờ, hoặc proxy (nginx) đổi Host/header; thử path-style và proxy_set_header Host $host. Xem case RGW 403."
+   },
+   {
+    "title": "403 AccessDenied / UserSuspended",
+    "text": "Không có quyền trên bucket (policy/ACL) hoặc user đang suspended."
+   },
+   {
+    "title": "403 QuotaExceeded",
+    "text": "Vượt quota user/bucket: user stats --sync-stats, quota set."
+   },
+   {
+    "title": "403 RequestTimeTooSkewed",
+    "text": "Giờ client và RGW lệch quá 15 phút: đồng bộ NTP."
+   },
+   {
+    "title": "404 NoSuchBucket / NoSuchKey",
+    "text": "Bucket/object không có, sai tên, sai endpoint; hiếm khi do index lệch (bucket check)."
+   },
+   {
+    "title": "409 BucketAlreadyExists",
+    "text": "Tên bucket là duy nhất trên toàn RGW, kể cả bucket của user khác; chọn tên khác."
+   },
+   {
+    "title": "400 TooManyBuckets",
+    "text": "Vượt max-buckets của user (mặc định 1000): user modify --max-buckets."
+   },
+   {
+    "title": "400 EntityTooLarge",
+    "text": "Một lần PUT tối đa 5 GiB; file lớn phải dùng multipart upload."
+   },
+   {
+    "title": "503 SlowDown / timeout",
+    "text": "RGW hoặc index shard quá tải, reshard đang chạy hoặc cụm Ceph có vấn đề. Xem case RGW 503."
+   },
+   {
+    "title": "Multipart upload dở dang chiếm dung lượng",
+    "text": "Thêm rule lifecycle AbortIncompleteMultipartUpload cho bucket."
+   }
+  ],
+  "notes": "Phần lớn mã lỗi là đúng hành vi của S3, không phải RGW hỏng: nên xem mã lỗi và thời điểm trong log client trước khi restart dịch vụ. Không dán output user info (có secret key) vào ticket.",
+  "refs": [
+   {
+    "t": "Ceph docs: S3 API error codes",
+    "u": "https://docs.ceph.com/en/latest/radosgw/s3/"
+   },
+   {
+    "t": "Ceph docs: radosgw-admin",
+    "u": "https://docs.ceph.com/en/latest/man/8/radosgw-admin/"
+   }
+  ]
+ },
+ {
+  "id": "rgw-pool-space-gap",
+  "scope": "ceph",
+  "title": "Pool RGW chiếm nhiều dung lượng hơn tổng các bucket (GC, multipart dở, orphan)",
+  "tags": "rgw dung lượng pool lớn hơn bucket buckets.data không khớp dư dung lượng gc garbage collection multipart dở dang orphan mồ côi rgw-orphan-list xóa object không giảm dung lượng",
+  "topics": [
+   "rgw",
+   "storage"
+  ],
+  "symptoms": "ceph df cho pool *.rgw.buckets.data lớn hơn nhiều so với tổng size của bucket stats; xóa object rồi mà dung lượng không giảm.",
+  "causes": "Object đã xóa còn nằm chờ garbage collection; multipart upload bị bỏ dở; object RADOS mồ côi (orphan) do lỗi hoặc sự cố cũ; cách tính khác nhau (bản sao, erasure coding, nén).",
+  "steps": [
+   {
+    "t": "So dung lượng pool với tổng của các bucket (nhớ: ceph df tính cả bản sao trong RAW, STORED mới là dữ liệu thật)",
+    "cmds": [
+     "ceph df detail",
+     "radosgw-admin bucket stats --bucket=<bucket>"
+    ]
+   },
+   {
+    "t": "Xem lượng object đang chờ GC; dọn ngay nếu nhiều (gồm cả mục chưa tới hạn)",
+    "cmds": [
+     "radosgw-admin gc list --include-all",
+     "radosgw-admin gc process --include-all"
+    ]
+   },
+   {
+    "t": "Kiểm tra multipart upload dở dang (bằng client S3) và thêm lifecycle AbortIncompleteMultipartUpload",
+    "cmds": [
+     "radosgw-admin lc get --bucket=<bucket>",
+     "radosgw-admin lc process --bucket=<bucket>"
+    ]
+   },
+   {
+    "t": "Tính lại số liệu của user/bucket nếu nghi số liệu cũ",
+    "cmds": [
+     "radosgw-admin user stats --uid=<uid> --sync-stats"
+    ]
+   },
+   {
+    "t": "Cuối cùng mới tìm orphan (chỉ liệt kê, rất chậm trên cụm lớn; xóa orphan là thao tác riêng, cần backup và kiểm tra kỹ)",
+    "cmds": [
+     "rgw-orphan-list <data-pool>"
+    ]
+   }
+  ],
+  "notes": "GC xử lý dần theo lịch (rgw_gc_obj_min_wait) nên dung lượng giảm chậm sau khi xóa hàng loạt là bình thường. Không xóa object RADOS bằng rados rm dựa trên một lần chạy orphan list mà chưa đối chiếu: có thể xóa nhầm dữ liệu đang dùng.",
+  "refs": [
+   {
+    "t": "Ceph docs: radosgw-admin",
+    "u": "https://docs.ceph.com/en/latest/man/8/radosgw-admin/"
+   }
+  ]
+ },
+ {
+  "id": "rb-rgw-daily-ops",
+  "kind": "runbook",
+  "scope": "ceph",
+  "title": "RGW/S3 thao tác thường ngày: liệt kê user, bucket, tạo user, key, quota (có ví dụ)",
+  "tags": "s3 rgw thao tác thường ngày liệt kê user list bucket danh sách bucket của user tạo user s3 cấp key quota user quota bucket chuyển bucket khóa user ví dụ radosgw-admin hướng dẫn",
+  "topics": [
+   "rgw"
+  ],
+  "goal": "Làm nhanh các việc hay gặp với S3 trên Ceph RGW: tra user và bucket, tạo user cho ứng dụng, cấp/xoay key, đặt quota, chuyển bucket sang chủ khác và tạm khóa user.",
+  "prereq": "Chạy trên node có cấu hình Ceph và keyring admin (node Proxmox trong cụm Ceph). Ví dụ dùng UID app-backup và bucket backup-db; thay bằng tên thật qua ô Điền giá trị. Output user info có secret key: không dán vào ticket/chat.",
+  "steps": [
+   {
+    "t": "Chuẩn bị: RGW đang chạy, cụm khỏe, biết phiên bản để chọn lệnh phù hợp",
+    "cmds": [
+     "systemctl status ceph-radosgw@rgw.<name>",
+     "ceph -s",
+     "ceph versions"
+    ]
+   },
+   {
+    "t": "Liệt kê user (ví dụ tìm UID của ứng dụng backup)",
+    "cmds": [
+     "radosgw-admin user list",
+     "radosgw-admin user info --uid=<uid>"
+    ]
+   },
+   {
+    "t": "Liệt kê bucket: toàn cụm, của một user, và số liệu một bucket (size_kb_actual, num_objects, num_shards)",
+    "cmds": [
+     "radosgw-admin bucket list",
+     "radosgw-admin bucket list --uid=<uid>",
+     "radosgw-admin bucket stats --bucket=<bucket>"
+    ]
+   },
+   {
+    "t": "Liệt kê vài object trong bucket để kiểm tra nhanh",
+    "cmds": [
+     "radosgw-admin bucket list --bucket=<bucket> --max-entries=<n>"
+    ]
+   },
+   {
+    "t": "Tạo user mới cho ứng dụng (ví dụ uid app-backup, display-name \"App backup\"), output có access/secret key",
+    "cmds": [
+     "radosgw-admin user create --uid=<uid> --display-name=<name>",
+     "radosgw-admin user modify --uid=<uid> --max-buckets=<n>"
+    ]
+   },
+   {
+    "t": "Cấp key mới (xoay key): tạo key mới, cập nhật client, chỉ xóa key cũ khi không còn dùng",
+    "cmds": [
+     "radosgw-admin key create --uid=<uid> --key-type=s3 --gen-access-key --gen-secret",
+     "radosgw-admin key rm --uid=<uid> --access-key=<key>"
+    ]
+   },
+   {
+    "t": "Đặt quota cho user (ví dụ 500 GiB = 536870912000 byte, 1 triệu object) rồi BẬT quota",
+    "cmds": [
+     "radosgw-admin quota set --quota-scope=user --uid=<uid> --max-size=<bytes> --max-objects=<n>",
+     "radosgw-admin quota enable --quota-scope=user --uid=<uid>"
+    ]
+   },
+   {
+    "t": "Quota riêng cho một bucket (khác với quota mặc định áp cho mọi bucket của user)",
+    "cmds": [
+     "radosgw-admin quota set --quota-scope=bucket --bucket=<bucket> --max-size=<bytes>",
+     "radosgw-admin quota enable --quota-scope=bucket --bucket=<bucket>"
+    ]
+   },
+   {
+    "t": "Tính lại số liệu để quota phản ánh đúng dữ liệu hiện tại",
+    "cmds": [
+     "radosgw-admin user stats --uid=<uid> --sync-stats"
+    ]
+   },
+   {
+    "t": "Chuyển bucket sang user khác: link rồi chown (chown cập nhật owner/ACL của object, bucket lớn chạy lâu)",
+    "cmds": [
+     "radosgw-admin bucket link --bucket=<bucket> --uid=<uid>",
+     "radosgw-admin bucket chown --bucket=<bucket> --uid=<uid>"
+    ]
+   },
+   {
+    "t": "Tạm khóa user (dừng truy cập, giữ dữ liệu); mở lại khi xong",
+    "cmds": [
+     "radosgw-admin user suspend --uid=<uid>",
+     "radosgw-admin user enable --uid=<uid>"
+    ]
+   },
+   {
+    "t": "Kiểm tra lại sau khi thay đổi: quota, suspended, key, số bucket",
+    "cmds": [
+     "radosgw-admin user info --uid=<uid>",
+     "radosgw-admin bucket stats --bucket=<bucket>"
+    ]
+   }
+  ],
+  "quick_reference": [
+   {
+    "title": "ratelimit (user, bucket, anonymous)",
+    "text": "Có từ Quincy 17.2. Bản cũ hơn không có lệnh ratelimit."
+   },
+   {
+    "title": "reshard stale-instances list/rm",
+    "text": "Có từ Luminous 12.2.11 / Mimic 13.2.5. Không dùng rm trên cụm multisite."
+   },
+   {
+    "title": "Reshard động khi chạy multisite",
+    "text": "Từ Reef 18.2 và cần bật feature resharding của zonegroup; bản cũ hơn phải reshard tay theo quy trình riêng."
+   },
+   {
+    "title": "bucket check --check-objects --fix",
+    "text": "Có từ lâu; Reef thêm bucket check olh và bucket check unlinked."
+   },
+   {
+    "title": "rgw-orphan-list",
+    "text": "Octopus 15 trở lên (backport Nautilus 14.2.13). Chỉ liệt kê, không xóa."
+   },
+   {
+    "title": "bucket logging",
+    "text": "Mới từ Squid 19, cú pháp còn thay đổi giữa các bản."
+   },
+   {
+    "title": "Tự kiểm tra trên cụm",
+    "text": "ceph versions để biết bản đang chạy; radosgw-admin --help | grep -i <từ khóa> để xem lệnh/tùy chọn có không; man radosgw-admin cho mô tả chi tiết."
+   }
+  ],
+  "notes": "max-size tính bằng byte (một số bản chấp nhận hậu tố như 500G; kiểm tra bằng --help trước). Quota chỉ có hiệu lực sau quota enable; số liệu quota cập nhật định kỳ, dùng user stats --sync-stats để tính lại ngay. max-buckets: mặc định 1000, 0 là không giới hạn, số âm là cấm tạo bucket. Xóa user hoặc bucket kèm --purge-data / --purge-objects là xóa dữ liệu thật, không hoàn tác.",
+  "refs": [
+   {
+    "t": "Ceph docs: radosgw-admin",
+    "u": "https://docs.ceph.com/en/latest/man/8/radosgw-admin/"
+   },
+   {
+    "t": "Ceph docs: RGW admin guide (rate limit, quota)",
+    "u": "https://docs.ceph.com/en/latest/radosgw/admin/"
+   }
+  ]
+ },
+ {
+  "id": "rb-rgw-ratelimit",
+  "kind": "runbook",
+  "scope": "ceph",
+  "title": "RGW/S3: giới hạn tốc độ (rate limit) cho user, bucket và truy cập ẩn danh",
+  "tags": "rate limit ratelimit giới hạn tốc độ s3 user bucket anonymous ẩn danh max-read-ops max-write-ops max-read-bytes max-write-bytes chặn user spam request 503 slowdown quincy",
+  "topics": [
+   "rgw"
+  ],
+  "goal": "Giới hạn số request và băng thông mỗi phút cho một user, một bucket hoặc truy cập ẩn danh để một ứng dụng không chiếm hết RGW.",
+  "prereq": "Ceph Quincy 17.2 trở lên. Xác định trước mức giới hạn: đơn vị là mỗi phút và tính riêng cho TỪNG RGW instance (3 RGW sau load balancer thì tổng thực tế khoảng gấp 3). Báo trước cho chủ ứng dụng vì vượt giới hạn sẽ bị từ chối request.",
+  "steps": [
+   {
+    "t": "Chuẩn bị: xác nhận phiên bản và lệnh ratelimit có trên cụm",
+    "cmds": [
+     "ceph versions",
+     "radosgw-admin --help | grep -i <keyword>"
+    ]
+   },
+   {
+    "t": "Xem giới hạn hiện tại của user",
+    "cmds": [
+     "radosgw-admin ratelimit get --ratelimit-scope=user --uid=<uid>"
+    ]
+   },
+   {
+    "t": "Đặt giới hạn cho user (ví dụ 600 thao tác đọc và 300 thao tác ghi mỗi phút) rồi BẬT; có thể thêm --max-read-bytes/--max-write-bytes để giới hạn băng thông",
+    "cmds": [
+     "radosgw-admin ratelimit set --ratelimit-scope=user --uid=<uid> --max-read-ops=<n> --max-write-ops=<n>",
+     "radosgw-admin ratelimit enable --ratelimit-scope=user --uid=<uid>"
+    ]
+   },
+   {
+    "t": "Giới hạn riêng một bucket (ví dụ bucket public tải nhiều)",
+    "cmds": [
+     "radosgw-admin ratelimit set --ratelimit-scope=bucket --bucket=<bucket> --max-read-ops=<n> --max-write-ops=<n>",
+     "radosgw-admin ratelimit enable --ratelimit-scope=bucket --bucket=<bucket>",
+     "radosgw-admin ratelimit get --ratelimit-scope=bucket --bucket=<bucket>"
+    ]
+   },
+   {
+    "t": "Giới hạn chung cho truy cập ẩn danh (không có key): đặt global rồi restart RGW lần lượt từng instance",
+    "cmds": [
+     "radosgw-admin global ratelimit set --ratelimit-scope=anonymous --max-read-ops=<n>",
+     "radosgw-admin global ratelimit enable --ratelimit-scope=anonymous",
+     "systemctl restart ceph-radosgw@rgw.<name>"
+    ]
+   },
+   {
+    "t": "Kiểm tra sau khi áp: client vượt giới hạn sẽ nhận 503 SlowDown; xem log RGW và hỏi lại phía ứng dụng",
+    "cmds": [
+     "radosgw-admin global ratelimit get",
+     "journalctl -u ceph-radosgw@rgw.<name> --since \"30 min ago\""
+    ]
+   },
+   {
+    "t": "Rollback (gỡ giới hạn nếu ảnh hưởng dịch vụ)",
+    "cmds": [
+     "radosgw-admin ratelimit disable --ratelimit-scope=user --uid=<uid>"
+    ]
+   }
+  ],
+  "quick_reference": [
+   {
+    "title": "Đơn vị",
+    "text": "max-*-ops: số request mỗi phút; max-*-bytes: số byte mỗi phút. 0 là không giới hạn."
+   },
+   {
+    "title": "Phạm vi",
+    "text": "Tính riêng cho từng RGW instance, không cộng dồn giữa các RGW."
+   },
+   {
+    "title": "Bắt buộc enable",
+    "text": "set chỉ lưu giá trị; phải ratelimit enable thì mới có hiệu lực."
+   },
+   {
+    "title": "Khi vượt giới hạn",
+    "text": "RGW trả 503 SlowDown; client S3 chuẩn sẽ tự thử lại chậm hơn."
+   },
+   {
+    "title": "Ưu tiên",
+    "text": "Giới hạn user và bucket kiểm tra độc lập; request bị chặn khi vượt một trong hai."
+   },
+   {
+    "title": "Phiên bản",
+    "text": "Quincy 17.2 trở lên. Bản cũ hơn chỉ có quota (dung lượng, số object), không có rate limit."
+   }
+  ],
+  "notes": "Thay đổi global (scope anonymous hoặc mặc định cho mọi user/bucket) được lưu trong cấu hình period: áp dụng sau khi restart RGW, cụm multisite cần radosgw-admin period update --commit. Đặt giới hạn quá thấp làm ứng dụng backup (PBS, Veeam, rclone) chạy chậm hoặc lỗi; thử ở mức cao trước rồi hạ dần, theo dõi log và phản hồi của ứng dụng.",
+  "refs": [
+   {
+    "t": "Ceph docs: RGW admin guide (rate limit, quota)",
+    "u": "https://docs.ceph.com/en/latest/radosgw/admin/"
+   },
+   {
+    "t": "Ceph docs: radosgw-admin",
+    "u": "https://docs.ceph.com/en/latest/man/8/radosgw-admin/"
    }
   ]
  }

@@ -4,7 +4,7 @@
 
 Ký hiệu: `[chỉ đọc]` chỉ xem trạng thái, không thay đổi hệ thống; `⚠ NGUY HIỂM` phá hủy hoặc ảnh hưởng dịch vụ; không ghi chú gì là lệnh có thay đổi cấu hình hoặc trạng thái, đọc kỹ trước khi chạy.
 
-[← B13 RGW và S3 (radosgw-admin)](../ceph/B13-rgw-and-s3-radosgw-admin.md) · [B15 Xác thực (cephx) →](../ceph/B15-authentication-cephx.md)
+[← B19 RGW multisite (đồng bộ zone)](../ceph/B19-rgw-multisite-sync.md) · [B15 Xác thực (cephx) →](../ceph/B15-authentication-cephx.md)
 
 ## Trạng thái (Status)
 

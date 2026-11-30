@@ -19,6 +19,6 @@
   "B1": ["ceph"], "B2": ["ceph"], "B3": ["ceph"], "B4": ["ceph"], "B5": ["ceph"], "B6": ["ceph"],
   "B7": ["ceph"], "B8": ["ceph"], "B9": ["ceph"], "B10": ["ceph"], "B11": ["ceph"], "B12": ["ceph", "vm"],
   "B13": ["rgw"], "B14": ["ceph", "storage"], "B15": ["ceph", "access"], "B16": ["ceph"], "B17": ["ceph", "upgrade"],
-  "B18": ["ceph"]
+  "B18": ["ceph"], "B19": ["rgw"]
  }
 }

@@ -3424,11 +3424,57 @@
    "name": "RGW and S3 (radosgw-admin)",
    "subs": [
     {
-     "name": "Service",
+     "name": "Service & config",
      "items": [
       {
        "c": "systemctl status ceph-radosgw@rgw.<name>",
        "p": "RGW daemon state",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "systemctl restart ceph-radosgw@rgw.<name>",
+       "p": "Restart one RGW daemon",
+       "d": false
+      },
+      {
+       "c": "journalctl -u ceph-radosgw@rgw.<name> --since \"30 min ago\"",
+       "p": "RGW log, last 30 min",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "ceph config dump | grep rgw",
+       "p": "RGW options set centrally",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "ceph config get client.rgw rgw_dynamic_resharding",
+       "p": "Is dynamic resharding on",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "ceph config get client.rgw rgw_max_objs_per_shard",
+       "p": "Objects per index shard threshold",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "ceph config set client.rgw <option> <value>",
+       "p": "Change an RGW option",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin --help | grep -i <keyword>",
+       "p": "Check a subcommand exists on this version",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "ceph versions",
+       "p": "Running Ceph versions",
        "d": false,
        "r": true
       }
@@ -3465,14 +3511,36 @@
        "d": false
       },
       {
+       "c": "radosgw-admin user rename --uid=<uid> --new-uid=<new-uid>",
+       "p": "Rename a user",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin user stats --uid=<uid> --sync-stats",
+       "p": "Recalculate user usage",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin user check --uid=<uid>",
+       "p": "Check user consistency",
+       "d": false,
+       "r": true
+      },
+      {
        "c": "radosgw-admin user rm --uid=<uid> --purge-data",
        "p": "Delete user and data (destructive)",
        "d": true
+      },
+      {
+       "c": "radosgw-admin metadata list user",
+       "p": "List user ids (fast)",
+       "d": false,
+       "r": true
       }
      ]
     },
     {
-     "name": "Keys",
+     "name": "Keys & caps",
      "items": [
       {
        "c": "radosgw-admin key create --uid=<uid> --key-type=s3 --gen-access-key --gen-secret",
@@ -3483,41 +3551,31 @@
        "c": "radosgw-admin key rm --uid=<uid> --access-key=<key>",
        "p": "Remove key",
        "d": false
-      }
-     ]
-    },
-    {
-     "name": "Subuser",
-     "items": [
+      },
       {
        "c": "radosgw-admin subuser create --uid=<uid> --subuser=<uid>:<sub> --access=full",
        "p": "Create subuser",
        "d": false
-      }
-     ]
-    },
-    {
-     "name": "Quota",
-     "items": [
+      },
       {
-       "c": "radosgw-admin quota set --quota-scope=user --uid=<uid> --max-size=<bytes> --max-objects=<n>",
-       "p": "Set user quota",
+       "c": "radosgw-admin caps add --uid=<uid> --caps=\"users=read;buckets=read;usage=read\"",
+       "p": "Grant Admin Ops API caps",
        "d": false
       },
       {
-       "c": "radosgw-admin quota set --quota-scope=bucket --uid=<uid> --max-size=<bytes>",
-       "p": "Set bucket quota",
+       "c": "radosgw-admin caps rm --uid=<uid> --caps=\"users=*;buckets=*\"",
+       "p": "Remove Admin Ops API caps",
        "d": false
       },
       {
-       "c": "radosgw-admin quota enable --quota-scope=user --uid=<uid>",
-       "p": "Enable quota",
+       "c": "radosgw-admin user modify --uid=<uid> --system",
+       "p": "Mark as system user (multisite)",
        "d": false
       }
      ]
     },
     {
-     "name": "Buckets",
+     "name": "Buckets & objects",
      "items": [
       {
        "c": "radosgw-admin bucket list",
@@ -3538,6 +3596,49 @@
        "r": true
       },
       {
+       "c": "radosgw-admin bucket list --bucket=<bucket> --max-entries=<n>",
+       "p": "List objects in a bucket",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin object stat --bucket=<bucket> --object=<object>",
+       "p": "Object metadata",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin metadata get bucket:<bucket>",
+       "p": "Bucket id and owner",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin bucket link --bucket=<bucket> --uid=<uid>",
+       "p": "Link bucket to a user",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin bucket chown --bucket=<bucket> --uid=<uid>",
+       "p": "Change owner of objects",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin bucket unlink --bucket=<bucket> --uid=<uid>",
+       "p": "Unlink bucket from user",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin bucket rm --bucket=<bucket> --purge-objects",
+       "p": "Delete bucket (destructive)",
+       "d": true
+      }
+     ]
+    },
+    {
+     "name": "Index & reshard",
+     "items": [
+      {
        "c": "radosgw-admin bucket limit check",
        "p": "Objects per shard and fill status",
        "d": false,
@@ -3549,15 +3650,16 @@
        "d": false
       },
       {
-       "c": "radosgw-admin bucket rm --bucket=<bucket> --purge-objects",
-       "p": "Delete bucket (destructive)",
+       "c": "radosgw-admin bucket check --bucket=<bucket> --check-objects --fix",
+       "p": "Repair bucket index",
        "d": true
-      }
-     ]
-    },
-    {
-     "name": "Reshard",
-     "items": [
+      },
+      {
+       "c": "radosgw-admin bi list --bucket=<bucket> --max-entries=<n>",
+       "p": "Raw bucket index entries",
+       "d": false,
+       "r": true
+      },
       {
        "c": "radosgw-admin reshard list",
        "p": "Queued reshards",
@@ -3571,8 +3673,129 @@
        "r": true
       },
       {
+       "c": "radosgw-admin reshard add --bucket=<bucket> --num-shards=<n>",
+       "p": "Queue a reshard",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin reshard process",
+       "p": "Process reshard queue",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin reshard cancel --bucket=<bucket>",
+       "p": "Cancel a queued reshard",
+       "d": false
+      },
+      {
        "c": "radosgw-admin bucket reshard --bucket=<bucket> --num-shards=<n>",
        "p": "Reshard bucket index",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin reshard stale-instances list",
+       "p": "Old index instances left by reshard",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin reshard stale-instances rm",
+       "p": "Remove stale index instances",
+       "d": true
+      },
+      {
+       "c": "rados -p <index-pool> listomapkeys <object>",
+       "p": "Keys in an index object (large omap check)",
+       "d": false,
+       "r": true
+      }
+     ]
+    },
+    {
+     "name": "Quota & rate limit",
+     "items": [
+      {
+       "c": "radosgw-admin quota set --quota-scope=user --uid=<uid> --max-size=<bytes> --max-objects=<n>",
+       "p": "Set user quota",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin quota set --quota-scope=bucket --uid=<uid> --max-size=<bytes>",
+       "p": "Set bucket quota",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin quota set --quota-scope=bucket --bucket=<bucket> --max-size=<bytes>",
+       "p": "Quota for one bucket",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin quota enable --quota-scope=user --uid=<uid>",
+       "p": "Enable quota",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin quota disable --quota-scope=user --uid=<uid>",
+       "p": "Disable user quota",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin global quota get",
+       "p": "Global quota",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin ratelimit set --ratelimit-scope=user --uid=<uid> --max-read-ops=<n> --max-write-ops=<n>",
+       "p": "Per-user rate limit (Quincy+)",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin ratelimit enable --ratelimit-scope=user --uid=<uid>",
+       "p": "Enable user rate limit",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin ratelimit get --ratelimit-scope=user --uid=<uid>",
+       "p": "Show user rate limit (Quincy+)",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin ratelimit disable --ratelimit-scope=user --uid=<uid>",
+       "p": "Disable user rate limit",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin ratelimit set --ratelimit-scope=bucket --bucket=<bucket> --max-read-ops=<n> --max-write-ops=<n>",
+       "p": "Per-bucket rate limit (Quincy+)",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin ratelimit enable --ratelimit-scope=bucket --bucket=<bucket>",
+       "p": "Enable bucket rate limit",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin ratelimit get --ratelimit-scope=bucket --bucket=<bucket>",
+       "p": "Show bucket rate limit",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin global ratelimit get",
+       "p": "Global rate limits",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin global ratelimit set --ratelimit-scope=anonymous --max-read-ops=<n>",
+       "p": "Limit anonymous access",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin global ratelimit enable --ratelimit-scope=anonymous",
+       "p": "Enable global anonymous limit",
        "d": false
       }
      ]
@@ -3585,27 +3808,22 @@
        "p": "Usage log",
        "d": false,
        "r": true
-      }
-     ]
-    },
-    {
-     "name": "Lifecycle",
-     "items": [
+      },
       {
-       "c": "radosgw-admin lc list",
-       "p": "Lifecycle status",
+       "c": "radosgw-admin usage show --uid=<uid> --start-date=<YYYY-MM-DD> --end-date=<YYYY-MM-DD>",
+       "p": "Usage in a date range",
        "d": false,
        "r": true
       },
       {
-       "c": "radosgw-admin lc process",
-       "p": "Run lifecycle now",
-       "d": false
+       "c": "radosgw-admin usage trim --uid=<uid> --end-date=<YYYY-MM-DD>",
+       "p": "Trim usage log",
+       "d": true
       }
      ]
     },
     {
-     "name": "GC",
+     "name": "GC & lifecycle",
      "items": [
       {
        "c": "radosgw-admin gc list --include-all",
@@ -3617,15 +3835,82 @@
        "c": "radosgw-admin gc process",
        "p": "Run GC now",
        "d": false
+      },
+      {
+       "c": "radosgw-admin gc process --include-all",
+       "p": "Run GC including unexpired",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin lc list",
+       "p": "Lifecycle status",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin lc get --bucket=<bucket>",
+       "p": "Lifecycle config of a bucket",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin lc process",
+       "p": "Run lifecycle now",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin lc process --bucket=<bucket>",
+       "p": "Run lifecycle for one bucket",
+       "d": false
       }
      ]
     },
     {
+     "name": "Placement & orphans",
+     "items": [
+      {
+       "c": "radosgw-admin zonegroup placement list",
+       "p": "Placement targets",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin zone placement list",
+       "p": "Zone placement pools",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin bucket radoslist --bucket=<bucket>",
+       "p": "RADOS objects of a bucket",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "rgw-orphan-list <data-pool>",
+       "p": "Find orphan RADOS objects",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin bucket rewrite --bucket=<bucket>",
+       "p": "Rewrite all objects",
+       "d": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B19",
+   "name": "RGW multisite (sync)",
+   "subs": [
+    {
      "name": "Topology",
      "items": [
       {
-       "c": "radosgw-admin zone get",
-       "p": "Zone config",
+       "c": "radosgw-admin realm list",
+       "p": "Realms",
        "d": false,
        "r": true
       },
@@ -3636,8 +3921,8 @@
        "r": true
       },
       {
-       "c": "radosgw-admin realm list",
-       "p": "Realms",
+       "c": "radosgw-admin zone get",
+       "p": "Zone config",
        "d": false,
        "r": true
       },
@@ -3648,21 +3933,95 @@
        "r": true
       },
       {
-       "c": "radosgw-admin sync status",
-       "p": "Multisite sync state",
+       "c": "radosgw-admin zonegroup list",
+       "p": "List zonegroups",
        "d": false,
        "r": true
       }
      ]
     },
     {
-     "name": "Index pool",
+     "name": "Sync status",
      "items": [
       {
-       "c": "rados -p <index-pool> listomapkeys <object>",
-       "p": "Keys in an index object (large omap check)",
+       "c": "radosgw-admin sync status",
+       "p": "Multisite sync state",
        "d": false,
        "r": true
+      },
+      {
+       "c": "radosgw-admin data sync status --source-zone=<zone> --shard-id=<n>",
+       "p": "One data-sync shard",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin bucket sync status --bucket=<bucket>",
+       "p": "Sync state of a bucket",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "radosgw-admin sync error list",
+       "p": "Sync errors",
+       "d": false,
+       "r": true
+      },
+      {
+       "c": "ceph daemon client.rgw.<name> perf dump",
+       "p": "RGW perf counters (data-sync-from-*)",
+       "d": false,
+       "r": true
+      }
+     ]
+    },
+    {
+     "name": "Config change",
+     "items": [
+      {
+       "c": "radosgw-admin period update --commit",
+       "p": "Commit realm/zone changes",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin realm pull --url=<primary-endpoint> --access-key=<key> --secret=<secret>",
+       "p": "Pull realm on secondary",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin zone modify --rgw-zone=<zone> --endpoints=<url>",
+       "p": "Change zone endpoints",
+       "d": false
+      }
+     ]
+    },
+    {
+     "name": "Sync repair",
+     "items": [
+      {
+       "c": "radosgw-admin bucket sync run --bucket=<bucket> --source-zone=<zone>",
+       "p": "Force sync of a bucket",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin sync error trim",
+       "p": "Clear old sync errors",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin bucket sync disable --bucket=<bucket> / radosgw-admin bucket sync enable --bucket=<bucket>",
+       "p": "Pause/resume bucket sync",
+       "d": false
+      },
+      {
+       "c": "radosgw-admin data sync init --source-zone=<zone>",
+       "p": "Restart full data sync (last resort)",
+       "d": true
+      },
+      {
+       "c": "radosgw-admin metadata sync init",
+       "p": "Restart metadata sync (last resort)",
+       "d": true
       }
      ]
     }

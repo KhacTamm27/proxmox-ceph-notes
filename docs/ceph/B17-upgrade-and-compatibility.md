@@ -9,8 +9,8 @@ Ký hiệu: `[chỉ đọc]` chỉ xem trạng thái, không thay đổi hệ th
 ## Phiên bản (Versions)
 
 ```bash
-# [chỉ đọc] Phiên bản các daemon, kiểm tra lệch version khi nâng cấp | Mixed-version check
-# từ khóa: version nâng cấp upgrade mixed
+# [chỉ đọc] Phiên bản các daemon Ceph đang chạy (kể cả RGW) | Mixed-version check
+# từ khóa: phiên bản ceph version rgw
 ceph versions
 ```
 

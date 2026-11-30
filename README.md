@@ -1,6 +1,6 @@
 # Proxmox + Ceph command notes
 
-Tài liệu cá nhân: 512 lệnh, 32 nhóm. Lệnh có ⚠ (24 lệnh) là lệnh phá hủy hoặc ảnh hưởng dịch vụ, đọc kỹ trước khi chạy.
+Tài liệu cá nhân: 576 lệnh, 33 nhóm. Lệnh có ⚠ (29 lệnh) là lệnh phá hủy hoặc ảnh hưởng dịch vụ, đọc kỹ trước khi chạy.
 
 **Mindmap tương tác (lọc lệnh, mở thẳng từng mục):** https://KhacTamm27.github.io/proxmox-ceph-notes/
 
@@ -52,6 +52,9 @@ Tài liệu cá nhân: 512 lệnh, 32 nhóm. Lệnh có ⚠ (24 lệnh) là lệ
 | [Cờ bảo trì Ceph còn sót sau bảo trì (noout, noscrub, norecover...)](docs/cases/ceph/maintenance-flags-left.md) | HEALTH_WARN "noout,nobackfill,norecover,norebalance,noscrub,nodeep-scrub flag(s) set", PG không recover, cảnh báo scrub quá hạn. |
 | [CephFS: MDS failover khi restart hoặc nâng cấp (max_mds lớn hơn 1)](docs/cases/ceph/cephfs-mds-restart.md) | Restart ceph-mds.target hoặc nâng cấp làm CephFS gián đoạn ngắn, trạng thái MDS tạm là replay, reconnect hoặc rejoin. |
 | [Cụm lab ClusterTamm: từ HEALTH_ERR về HEALTH_OK](docs/cases/ceph/clustertamm-su-co-2026-11.md) | HEALTH_ERR, 1 monitor, insecure key types, PG inconsistent. |
+| [RGW multisite không đồng bộ: sync tụt shard, sync error, permission denied](docs/cases/ceph/rgw-multisite-sync-lag.md) | radosgw-admin sync status báo data/metadata is behind on N shards hoặc recovering kéo dài; object mới ở site chính không thấy ở site phụ; log RGW có failed to sync object, Operation canceled hoặc Permission denied. |
+| [Bảng mã lỗi S3 thường gặp từ RGW và cách xử lý](docs/cases/ceph/rgw-s3-error-codes.md) | Ứng dụng hoặc client S3 (aws cli, rclone, s3cmd, PBS) báo một mã lỗi S3 cụ thể khi tạo bucket, upload hoặc đọc object. |
+| [Pool RGW chiếm nhiều dung lượng hơn tổng các bucket (GC, multipart dở, orphan)](docs/cases/ceph/rgw-pool-space-gap.md) | ceph df cho pool *.rgw.buckets.data lớn hơn nhiều so với tổng size của bucket stats; xóa object rồi mà dung lượng không giảm. |
 
 ## Case study Proxmox cluster (lỗi và cách xử lý)
 
@@ -110,6 +113,8 @@ Tài liệu cá nhân: 512 lệnh, 32 nhóm. Lệnh có ⚠ (24 lệnh) là lệ
 | [Xóa node Proxmox khỏi cluster an toàn (VM, HA và Ceph)](docs/runbooks/rb-pve-remove-node.md) | Gỡ một node PVE khỏi cluster sau khi đã xử lý workload, HA và mọi dịch vụ Ceph gắn với node đó. |
 | [Backup cấu hình node Proxmox (pmxcfs, network, corosync) trước khi có sự cố](docs/runbooks/rb-pve-config-backup.md) | Có sẵn bản sao cấu hình của từng node để khi hỏng đĩa boot có thể dựng lại đúng hostname, IP, network và đối chiếu cấu hình cluster. |
 | [Khôi phục quorum MON Ceph khi chỉ còn 1 MON sống (sửa monmap)](docs/runbooks/rb-ceph-mon-recovery-monmap.md) | Đưa Ceph hoạt động lại khi đa số MON đã hỏng vĩnh viễn (không khởi động lại được) nhưng còn ít nhất một MON có dữ liệu tốt, bằng cách sửa monmap cho MON còn lại tự đủ quorum. |
+| [RGW/S3 thao tác thường ngày: liệt kê user, bucket, tạo user, key, quota (có ví dụ)](docs/runbooks/rb-rgw-daily-ops.md) | Làm nhanh các việc hay gặp với S3 trên Ceph RGW: tra user và bucket, tạo user cho ứng dụng, cấp/xoay key, đặt quota, chuyển bucket sang chủ khác và tạm khóa user. |
+| [RGW/S3: giới hạn tốc độ (rate limit) cho user, bucket và truy cập ẩn danh](docs/runbooks/rb-rgw-ratelimit.md) | Giới hạn số request và băng thông mỗi phút cho một user, một bucket hoặc truy cập ẩn danh để một ứng dụng không chiếm hết RGW. |
 
 ## Bài viết chuyên đề
 
@@ -163,7 +168,8 @@ Tài liệu cá nhân: 512 lệnh, 32 nhóm. Lệnh có ⚠ (24 lệnh) là lệ
 | B10 | [Placement group (PG)](docs/ceph/B10-placement-groups.md) | 16 | Tóm tắt, Liệt kê, Ánh xạ, Chi tiết, Scrub, Sửa lỗi, Ưu tiên, Upmap |
 | B11 | [Recovery, scrub và tinh chỉnh cấu hình](docs/ceph/B11-recovery-scrub-and-config-tuning.md) | 12 | Cấu hình, Backfill, Phục hồi, mClock, Scrub |
 | B12 | [RBD (đĩa VM)](docs/ceph/B12-rbd-vm-disks.md) | 26 | Liệt kê, Thông tin, Snapshot, Nhân bản, Sao chép, Đổi kích thước, Dung lượng, Thùng rác, Xóa, Hiệu năng, Đo hiệu năng, Ánh xạ |
-| B13 | [RGW và S3 (radosgw-admin)](docs/ceph/B13-rgw-and-s3-radosgw-admin.md) | 33 | Dịch vụ, User, Khóa, Subuser, Hạn mức (quota), Bucket, Chia lại shard, Mức sử dụng, Vòng đời object, Dọn rác (GC), Cấu trúc zone, Pool index |
+| B13 | [RGW và S3: user, bucket, quota](docs/ceph/B13-rgw-and-s3-radosgw-admin.md) | 79 | Dịch vụ & cấu hình, User, Khóa & quyền admin, Bucket & object, Index & chia shard, Hạn mức & giới hạn tốc độ, Mức sử dụng, Dọn rác & vòng đời, Placement & dữ liệu dư |
+| B19 | [RGW multisite (đồng bộ zone)](docs/ceph/B19-rgw-multisite-sync.md) | 18 | Cấu trúc zone, Trạng thái đồng bộ, Thay đổi cấu hình, Khôi phục đồng bộ |
 | B14 | [CephFS](docs/ceph/B14-cephfs.md) | 8 | Trạng thái, Tạo mới, Subvolume, Chuyển dự phòng, Xóa |
 | B15 | [Xác thực (cephx)](docs/ceph/B15-authentication-cephx.md) | 6 | Liệt kê, Xem, Tạo mới, Thay đổi, Xóa |
 | B16 | [Benchmark và rados cấp thấp](docs/ceph/B16-benchmarks-and-low-level-rados.md) | 12 | Đo hiệu năng, Object, Omap |

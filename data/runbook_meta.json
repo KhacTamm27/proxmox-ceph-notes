@@ -145,5 +145,19 @@
     "risk": "cao",
     "downtime": "Có (Ceph ngừng IO tới khi có quorum)",
     "steps": 7
+  },
+  "rb-rgw-daily-ops": {
+    "group": "S3/RGW",
+    "duration": "15–30 phút",
+    "risk": "tb",
+    "downtime": "Không",
+    "steps": 12
+  },
+  "rb-rgw-ratelimit": {
+    "group": "S3/RGW",
+    "duration": "~30 phút",
+    "risk": "tb",
+    "downtime": "Không (request vượt mức bị 503)",
+    "steps": 7
   }
 }

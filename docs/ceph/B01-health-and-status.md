@@ -45,8 +45,8 @@ ceph df detail
 ## Phiên bản (Versions)
 
 ```bash
-# [chỉ đọc] Phiên bản các daemon, kiểm tra lệch version khi nâng cấp | Daemon versions
-# từ khóa: version nâng cấp upgrade mixed
+# [chỉ đọc] Phiên bản các daemon Ceph đang chạy (kể cả RGW) | Daemon versions
+# từ khóa: phiên bản ceph version rgw
 ceph versions
 
 # [chỉ đọc] Lấy ID của cluster | Cluster ID
@@ -115,6 +115,7 @@ ceph report
 - [Xóa node Proxmox khỏi cluster an toàn (VM, HA và Ceph)](../runbooks/rb-pve-remove-node.md)
 - [Cụm lab ClusterTamm: từ HEALTH_ERR về HEALTH_OK](../cases/ceph/clustertamm-su-co-2026-11.md)
 - [Khôi phục quorum MON Ceph khi chỉ còn 1 MON sống (sửa monmap)](../runbooks/rb-ceph-mon-recovery-monmap.md)
+- [RGW/S3 thao tác thường ngày: liệt kê user, bucket, tạo user, key, quota (có ví dụ)](../runbooks/rb-rgw-daily-ops.md)
 - [PG inconsistent / scrub errors](../cases/ceph/pg-inconsistent.md)
 - [Ceph nearfull / full / pool đầy](../cases/ceph/nearfull-full.md)
 - [OSD down hoặc up/down liên tục (flapping)](../cases/ceph/osd-down-flapping.md)
@@ -125,4 +126,6 @@ ceph report
 - [Cảnh báo too many / too few PGs, chỉnh pg_num](../cases/ceph/pg-count.md)
 - [PG down, peering kẹt hoặc unfound objects (mất nhiều OSD)](../cases/ceph/pg-down-incomplete.md)
 - [BLUEFS_SPILLOVER: metadata RocksDB tràn sang đĩa chậm](../cases/ceph/bluefs-spillover.md)
+- [Pool RGW chiếm nhiều dung lượng hơn tổng các bucket (GC, multipart dở, orphan)](../cases/ceph/rgw-pool-space-gap.md)
+- [RGW/S3: giới hạn tốc độ (rate limit) cho user, bucket và truy cập ẩn danh](../runbooks/rb-rgw-ratelimit.md)
 - [Storage dùng chung giữa hai cluster Proxmox gây xung đột lock/VMID](../cases/pve/pve-storage-shared-clusters.md)
