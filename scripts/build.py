@@ -34,6 +34,23 @@ cases = json.loads((ROOT / "data/cases.json").read_text(encoding="utf-8"))
 case_meta = json.loads((ROOT / "data/case_meta.json").read_text(encoding="utf-8"))
 command_risk = json.loads((ROOT / "data/command_risk.json").read_text(encoding="utf-8"))
 runbook_meta = json.loads((ROOT / "data/runbook_meta.json").read_text(encoding="utf-8"))
+learn = json.loads((ROOT / "data/learn.json").read_text(encoding="utf-8"))
+_all_case_ids = {c["id"] for c in cases}
+for _m in learn["modules"]:
+    for _l in _m["lessons"]:
+        _md = _l["model"]
+        _nids = {n["id"] for n in _md["nodes"]}
+        _lids = {k["id"] for k in _md["links"]}
+        for _k in _md["links"]:
+            if _k["a"] not in _nids or _k["b"] not in _nids:
+                sys.exit(f"LỖI: data/learn.json, bài '{_l['id']}': link '{_k['id']}' trỏ tới node không tồn tại.")
+        for _s in _md["steps"]:
+            _bad = [x for x in _s.get("on", []) + _s.get("fail", []) if x not in _nids] + [x for x in _s.get("flow", []) if x not in _lids]
+            if _bad:
+                sys.exit(f"LỖI: data/learn.json, bài '{_l['id']}', bước '{_s['t']}' dùng id không tồn tại: {_bad}")
+        _miss = [x for x in _l.get("related", []) if x not in _all_case_ids]
+        if _miss:
+            print(f"CẢNH BÁO: data/learn.json, bài '{_l['id']}' liên kết case không tồn tại: {_miss}")
 health_codes = json.loads((ROOT / "data/health_codes.json").read_text(encoding="utf-8"))
 triage = json.loads((ROOT / "data/triage.json").read_text(encoding="utf-8"))
 synonyms = json.loads((ROOT / "data/synonyms.json").read_text(encoding="utf-8"))
@@ -410,6 +427,7 @@ html = (tpl.replace("/*__SEARCH_JS__*/", search_js)
            .replace("/*__SYNONYMS__*/[]", json.dumps(synonyms, ensure_ascii=False))
            .replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
            .replace("/*__COMMAND_RISK__*/{}", json.dumps(command_risk, ensure_ascii=False).replace("</", "<\\/"))
+           .replace("/*__LEARN__*/{modules:[]}", json.dumps(learn, ensure_ascii=False).replace("</", "<\\/"))
            .replace("/*__RUNBOOK_META__*/{}", json.dumps(runbook_meta, ensure_ascii=False).replace("</", "<\\/"))
            .replace("/*__HEALTH_CODES__*/{}", json.dumps(health_codes, ensure_ascii=False).replace("</", "<\\/"))
            .replace("/*__REPO__*/", args.repo)

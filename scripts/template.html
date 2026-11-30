@@ -32,6 +32,70 @@ html{scroll-behavior:smooth;overflow-x:hidden}
 .pall{cursor:pointer}
 .lst li a span:first-child{min-width:0}
 .side .dot{flex:none}
+/* --- Triển khai: lộ trình học + mô hình động --- */
+.lhero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:end;margin-top:10px}
+.lhero h1{font-size:30px;letter-spacing:-.02em;color:var(--heading);margin:12px 0 8px}
+.lprog{padding:16px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+.lprog .pt{font-size:13.5px;color:var(--body);margin-bottom:8px}.lprog .ab{margin-top:12px;width:100%;justify-content:center;height:auto;min-height:36px;padding:6px 12px;white-space:normal;text-align:center}
+.ab.pri{background:var(--primary);border-color:var(--primary);color:var(--canvas);font-weight:600}.ab.pri .ic{color:var(--canvas)}
+.lroad{display:grid;gap:18px;margin:28px 0 48px}
+.lmod{border:1px solid var(--border);border-radius:var(--r);background:var(--surface);padding:16px 18px}
+.lmh{display:flex;align-items:center;gap:12px}.lmh h3{font-size:17px;color:var(--heading)}.lmh p{margin:2px 0 0;color:var(--mut);font-size:13.5px}.lmh>div{flex:1;min-width:0}
+.lmn{font:700 13px var(--mono);color:var(--primary);background:var(--accbg);border-radius:6px;padding:3px 7px}
+.lmh .ti{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--accbg);color:var(--primary);flex:none}.lmh .ti .ic{width:18px}
+.lmc{font-size:12.5px;color:var(--mut);font-weight:600}
+.lls{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--border)}
+.lls a{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed var(--border);color:var(--body);font-size:14.5px}.lls li:last-child a{border-bottom:0}
+.lls a:hover .lt2{color:var(--primary)}.lno{font:600 12.5px var(--mono);color:var(--mut);width:30px;flex:none}.lt2{flex:1;min-width:0;color:var(--heading)}
+.lmin{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mut);white-space:nowrap}.lmin .ic{width:13px}
+.lck{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border);display:grid;place-items:center;flex:none}.lck .ic{width:12px;opacity:0}
+.lls a.dn .lck{background:var(--ok);border-color:var(--ok)}.lls a.dn .lck .ic{opacity:1;color:#fff}
+.lvl{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}.lvl.ok{color:var(--ok);background:var(--okbg)}.lvl.warn{color:var(--warn);background:var(--warnbg)}.lvl.crit{color:var(--crit);background:var(--critbg)}
+.lmeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px;font-size:13px}.lmeta .mut{display:inline-flex;align-items:center;gap:4px;color:var(--mut)}.lmeta .ic{width:13px}
+.doc section h2{scroll-margin-top:80px}
+.mdl{border:1px solid var(--border);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.mdh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}.mdh b{flex:1;font-size:14px;color:var(--heading)}
+.mdk{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--primary);background:var(--accbg);padding:3px 7px;border-radius:5px}
+.mrs{border:0;background:none;color:var(--mut);font:13px var(--font);cursor:pointer}.mrs:hover{color:var(--primary)}
+.mdc{padding:10px;background:var(--canvas)}.mdc svg{display:block;width:100%;height:auto}
+.mdc{--c-def:var(--mut);--c-net:#2563EB;--c-coro:#7C3AED;--c-ceph:#EA580C;--c-store:#059669;--c-host:#475569;--c-vm:#0891B2;--c-svc:#4F46E5;--c-ext:#64748B}
+[data-theme="dark"] .mdc{--c-net:#60A5FA;--c-coro:#A78BFA;--c-ceph:#FB923C;--c-store:#34D399;--c-host:#94A3B8;--c-vm:#22D3EE;--c-svc:#818CF8;--c-ext:#9CA3AF}
+.mdc .k-def{--c:var(--c-def)}.mdc .k-net{--c:var(--c-net)}.mdc .k-coro{--c:var(--c-coro)}.mdc .k-ceph{--c:var(--c-ceph)}.mdc .k-store{--c:var(--c-store)}.mdc .k-host{--c:var(--c-host)}.mdc .k-vm{--c:var(--c-vm)}.mdc .k-svc{--c:var(--c-svc)}.mdc .k-ext{--c:var(--c-ext)}
+.ml path{fill:none;stroke:var(--c);stroke-width:2;opacity:.45;transition:opacity .3s}
+.ml.fl path{opacity:1;stroke-width:2.6;stroke-dasharray:7 6;animation:mdash .9s linear infinite}
+.ml circle{fill:var(--c)}.ml.bad path{stroke:var(--crit);stroke-dasharray:3 5;opacity:.7}.ml.dim{opacity:.35}
+@keyframes mdash{to{stroke-dashoffset:-26}}
+.mnd rect{fill:var(--surface);stroke:var(--c);stroke-width:1.5;transition:all .3s}
+.mnd .nt{font:600 13.5px var(--font);fill:var(--heading);text-anchor:middle}.mnd .ns{font:12px var(--font);fill:var(--mut);text-anchor:middle}
+.mnd.hot rect{stroke-width:2.6;fill:color-mix(in srgb,var(--c) 14%,var(--surface));filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 45%,transparent))}
+.mnd.dim{opacity:.38}.mnd.bad rect{stroke:var(--crit);fill:var(--critbg);stroke-dasharray:5 4}.mnd.bad .nt{fill:var(--crit)}
+.mnd .xb circle{fill:var(--crit)}.mnd .xb path{stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.mnd,.ml{transition:opacity .3s}.mnd.new{animation:mpop .5s ease-out}
+@keyframes mpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mdsteps{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}
+.mdsteps button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--canvas);color:var(--body);border-radius:999px;padding:4px 10px 4px 4px;font:12.5px var(--font);cursor:pointer}
+.mdsteps i{font-style:normal;font-weight:700;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);font-size:11px}
+.mdsteps button.past i{background:var(--okbg);color:var(--ok);border-color:transparent}.mdsteps button.on{border-color:var(--primary);color:var(--heading);background:var(--accbg)}.mdsteps button.on i{background:var(--primary);color:var(--canvas);border-color:var(--primary)}
+.mdcap{padding:10px 14px;min-height:64px}.mdcap b{color:var(--heading);font-size:14.5px;margin-left:8px}.mdcap p{margin:4px 0 0;color:var(--body);font-size:14px}
+.mdn{font-size:11.5px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.05em}
+.mdctl{display:flex;gap:8px;justify-content:flex-end;padding:0 14px 14px}
+.terms{display:flex;flex-wrap:wrap;gap:8px}.term{border:1px solid var(--border);background:var(--surface);color:var(--body);border-radius:999px;padding:6px 12px;font:13.5px var(--font);cursor:pointer}
+.term.on{border-color:var(--primary);background:var(--accbg);color:var(--heading);font-weight:600}
+.tdef{margin-top:10px;padding:12px 14px;border-left:3px solid var(--primary);background:var(--surface);border-radius:0 8px 8px 0}.tdef b{color:var(--heading)}.tdef p{margin:4px 0 0;color:var(--body)}
+.cb.file .rk.fl{display:inline-flex;align-items:center;gap:6px;color:var(--body);background:none;font-family:var(--mono);font-size:12.5px}.cb.file .rk.fl .ic{width:13px}
+.ltab{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r)}.ltab table{width:100%;border-collapse:collapse;font-size:14px}
+.ltab th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:var(--surface);padding:9px 12px;border-bottom:1px solid var(--border)}
+.ltab td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--body)}.ltab tr:last-child td{border-bottom:0}.ltab td b{color:var(--heading)}.ltab td.wn{color:var(--warn)}
+.flt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);margin-bottom:10px}
+.flt p{margin:4px 0 0;font-size:14px;color:var(--body)}.fk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--crit)}.fk.ok{color:var(--ok)}
+.lrel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;margin-top:6px}.lrel span{color:var(--mut)}.lrel a{color:var(--primary);border:1px solid var(--border);border-radius:999px;padding:3px 10px}
+.quiz{padding:16px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}.qq{margin:0 0 10px;font-weight:600;color:var(--heading)}
+.qo{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;border:1px solid var(--border);background:var(--canvas);color:var(--body);border-radius:8px;padding:9px 12px;font:14px var(--font);cursor:pointer}
+.qo i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);flex:none}
+.qo.right{border-color:var(--ok);background:var(--okbg);color:var(--heading)}.qo.right i{background:var(--ok);color:#fff;border-color:var(--ok)}.qo.wrong{border-color:var(--crit);background:var(--critbg)}.qo:disabled{cursor:default}
+.qwhy{margin-top:10px;font-size:14px;color:var(--ok)}
+.lnav{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;flex-wrap:wrap}.lnav .ab{height:auto;min-height:36px;padding:6px 12px}
+@media(max-width:1000px){.lhero{grid-template-columns:minmax(0,1fr)}.flt{grid-template-columns:minmax(0,1fr)}.lls .lmin{display:none}}
 /* Header: menu không xuống dòng; 1001–1279px thu ô tìm kiếm thành icon + Ctrl K */
 .nav a,.lt,.sbtn{white-space:nowrap}
 .nav{flex:none}
@@ -80,7 +144,7 @@ html{scroll-behavior:smooth;overflow-x:hidden}
 <body>
 <header class="hdr"><div class="in hrow">
 <a class="logo" href="#home"><span class="mk">PC</span><span class="lt">Proxmox<b>+</b>Ceph <em>Sổ tay vận hành</em></span></a>
-<nav class="nav" id="nav"><a data-tab="home" href="#home">Trang chủ</a><a data-tab="cases" href="#cases">Sự cố</a><a data-tab="commands" href="#map">Lệnh</a><a data-tab="workflows" href="#cases-run">Quy trình</a><a data-tab="guides" href="#guides">Bài viết</a><a data-tab="health" href="#health">Công cụ</a></nav>
+<nav class="nav" id="nav"><a data-tab="home" href="#home">Trang chủ</a><a data-tab="cases" href="#cases">Sự cố</a><a data-tab="commands" href="#map">Lệnh</a><a data-tab="workflows" href="#cases-run">Quy trình</a><a data-tab="learn" href="#learn">Triển khai</a><a data-tab="guides" href="#guides">Bài viết</a><a data-tab="health" href="#health">Công cụ</a></nav>
 <div class="hsp"></div>
 <button class="sbtn" id="openSearch" type="button" aria-label="Tìm kiếm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Tìm sự cố, lệnh, câu lỗi…</span><kbd>Ctrl K</kbd></button>
 <button class="tbtn" id="theme" type="button" title="Sáng/Tối" aria-label="Chuyển giao diện sáng/tối"></button>
@@ -92,7 +156,7 @@ html{scroll-behavior:smooth;overflow-x:hidden}
 <script>/*__SEARCH_JS__*/</script>
 <script>/*__RISK_JS__*/</script>
 <script>
-const DATA=/*__DATA__*/null,CASES=/*__CASES__*/[],CASE_META=/*__CASE_META__*/{},COMMAND_RISK=/*__COMMAND_RISK__*/{},RUNBOOK_META=/*__RUNBOOK_META__*/{},HEALTH=/*__HEALTH_CODES__*/{},SCRIPTS=/*__SCRIPTS__*/[],GUIDES=/*__GUIDES__*/[],TRIAGE=/*__TRIAGE__*/[],SYNONYMS=/*__SYNONYMS__*/[],TOPICS=/*__TOPICS__*/{},LABELS=/*__LABELS__*/{},DATES=/*__DATES__*/{},REPO="/*__REPO__*/",BUILD="/*__BUILD_DATE__*/";
+const DATA=/*__DATA__*/null,CASES=/*__CASES__*/[],CASE_META=/*__CASE_META__*/{},COMMAND_RISK=/*__COMMAND_RISK__*/{},RUNBOOK_META=/*__RUNBOOK_META__*/{},LEARN=/*__LEARN__*/{modules:[]},HEALTH=/*__HEALTH_CODES__*/{},SCRIPTS=/*__SCRIPTS__*/[],GUIDES=/*__GUIDES__*/[],TRIAGE=/*__TRIAGE__*/[],SYNONYMS=/*__SYNONYMS__*/[],TOPICS=/*__TOPICS__*/{},LABELS=/*__LABELS__*/{},DATES=/*__DATES__*/{},REPO="/*__REPO__*/",BUILD="/*__BUILD_DATE__*/";
 const ENGINE=createSearch(SYNONYMS),INDEX=createIndex(ENGINE,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES,TOPICS,LABELS});
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -323,6 +387,70 @@ function bindRunbook(id){
   $('#preset').onclick=()=>{done=[];cks.forEach(li=>{li.classList.remove('done');li.querySelector('input').checked=false});lsSet('v6-run-'+id,[]);upd()};
   done=done.filter(x=>x<total);upd();
 }
+/* ================= TRIỂN KHAI (lộ trình học) ================= */
+const LESSONS=[];(LEARN.modules||[]).forEach((m,mi)=>m.lessons.forEach((l,li)=>LESSONS.push(Object.assign(l,{_m:m,_n:`${mi+1}.${li+1}`}))));
+const LESSON_BY_ID=Object.fromEntries(LESSONS.map(l=>[l.id,l]));
+const lDone=()=>lsGet('v6-learn-done',[]);
+const LVL={'Cơ bản':'ok','Trung bình':'warn','Nâng cao':'crit'};
+const lvlChip=l=>`<span class="lvl ${LVL[l.level]||'ok'}">${esc(l.level)}</span>`;
+function pLearn(){
+  const done=lDone(),total=LESSONS.length,n=LESSONS.filter(l=>done.includes(l.id)).length,next=LESSONS.find(l=>!done.includes(l.id))||LESSONS[0];
+  const mods=LEARN.modules.map((m,mi)=>{const md=m.lessons.filter(l=>done.includes(l.id)).length;return `<section class="lmod"><div class="lmh"><span class="lmn">${String(mi+1).padStart(2,'0')}</span><span class="ti">${ic(m.icon||'book')}</span><div><h3>${esc(m.title)}</h3><p>${esc(m.desc)}</p></div><span class="lmc">${md}/${m.lessons.length}</span></div><ol class="lls">${m.lessons.map(l=>`<li><a href="#learn/${esc(l.id)}" class="${done.includes(l.id)?'dn':''}"><span class="lno">${l._n}</span><span class="lt2">${esc(l.title)}</span>${lvlChip(l)}<span class="lmin">${ic('clock','s')}${l.minutes} phút</span><span class="lck">${ic('check','s')}</span></a></li>`).join('')}</ol></section>`}).join('');
+  return `<div class="in an">${crumb([['Trang chủ','#home'],['Triển khai']])}<div class="lhero"><div><span class="pill">${ic('book','s')} Lộ trình ${total} bài · ${LEARN.modules.length} phần</span><h1>${esc(LEARN.title)}</h1><p class="sub2">${esc(LEARN.intro)}</p></div><div class="lprog"><div class="pt"><b>${n}</b> / ${total} bài đã xong</div><div class="pbar"><i style="width:${total?n/total*100:0}%"></i></div><a class="ab pri" href="#learn/${esc(next.id)}">${n?'Học tiếp':'Bắt đầu'}: ${esc(next._n)} ${esc(next.title)} ${ic('arrow','s')}</a></div></div><div class="lroad">${mods}</div></div>`;
+}
+/* ---- mô hình động: SVG chạy theo từng bước ---- */
+let MDL=null;
+function mdlSVG(m,si){
+  const st=m.steps[si]||{},vis=e=>(e.from==null||si>=e.from)&&(e.until==null||si<=e.until);
+  const on=new Set(st.on||[]),fail=new Set(st.fail||[]),flow=new Set(st.flow||[]),focus=on.size+fail.size>0;
+  const N=Object.fromEntries(m.nodes.map(n=>[n.id,n])),cx=n=>n.x+n.w/2,cy=n=>n.y+n.h/2;
+  const links=m.links.filter(l=>vis(l)&&vis(N[l.a])&&vis(N[l.b])).map(l=>{const a=N[l.a],b=N[l.b],p=`M${cx(a)} ${cy(a)} L${cx(b)} ${cy(b)}`,f=flow.has(l.id),bad=fail.has(l.a)||fail.has(l.b);
+    return `<g class="ml k-${l.k||'def'}${f?' fl':''}${bad?' bad':''}${focus&&!f?' dim':''}"><path d="${p}"/>${f&&!bad?`<circle r="4.5"><animateMotion dur="1.6s" repeatCount="indefinite" path="${p}"/></circle><circle r="4.5"><animateMotion dur="1.6s" begin="-0.8s" repeatCount="indefinite" path="${p}"/></circle>`:''}</g>`}).join('');
+  const nodes=m.nodes.filter(vis).map(n=>{const c=[`mnd k-${n.k||'def'}`];if(on.has(n.id))c.push('hot');if(fail.has(n.id))c.push('bad');if(focus&&!on.has(n.id)&&!fail.has(n.id))c.push('dim');if(n.from===si&&si>0)c.push('new');
+    const ty=n.s?cy(n)-4:cy(n)+5;return `<g class="${c.join(' ')}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"/><text x="${cx(n)}" y="${ty}" class="nt">${esc(n.t)}</text>${n.s?`<text x="${cx(n)}" y="${cy(n)+13}" class="ns">${esc(n.s)}</text>`:''}${fail.has(n.id)?`<g class="xb"><circle cx="${n.x+n.w-4}" cy="${n.y+4}" r="10"/><path d="M${n.x+n.w-8} ${n.y} l8 8 M${n.x+n.w} ${n.y} l-8 8"/></g>`:''}</g>`}).join('');
+  return `<svg viewBox="0 0 ${m.view[0]} ${m.view[1]}" role="img" aria-label="${esc(m.title)}">${links}${nodes}</svg>`;
+}
+function mdlHTML(m){return `<div class="mdl" id="mdl"><div class="mdh"><span class="mdk">MÔ HÌNH ĐỘNG</span><b>${esc(m.title)}</b><button type="button" class="mrs" data-mdl="reset">↺ Làm lại</button></div><div class="mdc" id="mdc"></div><div class="mdsteps">${m.steps.map((s,i)=>`<button type="button" data-mdl="go" data-i="${i}"><i>${i+1}</i>${esc(s.t)}</button>`).join('')}</div><div class="mdcap" id="mdcap"></div><div class="mdctl"><button type="button" class="ab" data-mdl="prev">← Trước</button><button type="button" class="ab" data-mdl="play" id="mdplay">▶ Tự chạy</button><button type="button" class="ab pri" data-mdl="next">Tiếp theo →</button></div></div>`}
+function mdlPaint(){if(!MDL||!$('#mdc'))return;const {m,i}=MDL,s=m.steps[i];$('#mdc').innerHTML=mdlSVG(m,i);$('#mdcap').innerHTML=`<span class="mdn">Bước ${i+1}/${m.steps.length}</span><b>${esc(s.t)}</b><p>${esc(s.d||'')}</p>`;$$('.mdsteps button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('past',k<i)});$('#mdplay').textContent=MDL.t?'⏸ Dừng':'▶ Tự chạy'}
+function mdlStop(){if(MDL&&MDL.t){clearInterval(MDL.t);MDL.t=null}}
+function mdlAct(a,i){if(!MDL)return;const n=MDL.m.steps.length;if(a!=='play')mdlStop();
+  if(a==='next')MDL.i=Math.min(n-1,MDL.i+1);else if(a==='prev')MDL.i=Math.max(0,MDL.i-1);else if(a==='go')MDL.i=i;else if(a==='reset')MDL.i=0;
+  else if(a==='play'){if(MDL.t)mdlStop();else{if(MDL.i>=n-1)MDL.i=0;MDL.t=setInterval(()=>{if(!$('#mdc')){mdlStop();return}if(MDL.i>=n-1){mdlStop();mdlPaint();return}MDL.i++;mdlPaint()},3200)}}
+  mdlPaint()}
+/* ---- trang bài học ---- */
+function fileBlock(f){return `<div class="cb file"><div class="cbh"><span class="rk fl">${ic('file','s')}${esc(f.path)}</span><button class="cpy" type="button" data-act="copyc">${ic('copy','s')}<span>Sao chép</span></button></div><pre data-tpl="${esc(f.code)}">${esc(f.code)}</pre></div>`}
+function pLesson(id){
+  const l=LESSON_BY_ID[id],m=l._m,idx=LESSONS.indexOf(l),prev=LESSONS[idx-1],next=LESSONS[idx+1],done=lsGet('v6-learn-'+id,[]),steps=l.steps||[];
+  const secs=[['muc-tieu','Mục tiêu'],['mo-hinh','Mô hình'],['khai-niem','Khái niệm'],['cac-buoc','Các bước thực hiện'],l.params&&l.params.length&&['thong-so','Bảng tra thông số'],l.verify&&l.verify.length&&['kiem-tra','Kiểm tra lại'],l.faults&&l.faults.length&&['loi','Lỗi hay gặp'],l.quiz&&['on-tap','Câu hỏi ôn tập']].filter(Boolean);
+  const cmds=steps.flatMap(s=>(s.cmds||[]).concat((s.files||[]).map(f=>f.code))).concat(l.verify||[]);
+  const rel=(l.related||[]).map(x=>CASE_BY_ID[x]).filter(Boolean);
+  const side=LEARN.modules.map(mm=>`<div class="sl">${esc(mm.title)}</div>${mm.lessons.map(x=>sideA(x._n+'  '+x.title,null,x.id===id,`href="#learn/${esc(x.id)}"`,lDone().includes(x.id)?'check':'')).join('')}`).join('');
+  return `<div class="in lay"><aside class="side no-print">${side}</aside>
+<main class="mn doc">${crumb([['Trang chủ','#home'],['Triển khai','#learn'],[m.title]])}
+<div class="lmeta"><span class="pill">Bài ${l._n} · ${esc(m.title)}</span>${lvlChip(l)}<span class="mut">${ic('clock','s')} ${l.minutes} phút</span><span class="mut">Đã đánh dấu <b id="ldn">0</b>/${steps.length}</span></div>
+<div class="dh"><div><h1>${esc(l.title)}</h1></div></div>
+<div class="callout info" id="muc-tieu" style="margin-top:14px">${ic('flag','s')}<div><b>Mục tiêu:</b> ${esc(l.goal)}</div></div>
+<section id="mo-hinh"><h2>Mô hình</h2>${mdlHTML(l.model)}</section>
+<section id="khai-niem"><h2>Khái niệm</h2><div class="terms">${(l.concepts||[]).map((c,i)=>`<button type="button" class="term${i===0?' on':''}" data-term="${i}">${esc(c.t)}</button>`).join('')}</div><div class="tdef" id="tdef">${l.concepts&&l.concepts[0]?`<b>${esc(l.concepts[0].t)}</b><p>${esc(l.concepts[0].d)}</p>`:''}</div></section>
+<section id="cac-buoc"><h2>Các bước thực hiện</h2><div class="prog no-print" id="prog"><div class="pt"><b id="pdone">0</b> / ${steps.length} bước đã xong<button type="button" id="preset">Làm lại từ đầu</button></div><div class="pbar"><i id="pfill"></i></div></div>${varsBox(cmds)}<ol class="cklist">${steps.map((s,i)=>`<li class="ck${done.includes(i)?' done':''}" data-k="${i}"><label><input type="checkbox"${done.includes(i)?' checked':''}><span class="box">${ic('check','s')}</span><span class="ct"><b>Bước ${i+1}.</b> ${esc(s.t)}</span></label>${(s.files||[]).map(fileBlock).join('')}${(s.cmds||[]).map(x=>cb(x)).join('')}</li>`).join('')}</ol></section>
+${l.params&&l.params.length?`<section id="thong-so"><h2>Bảng tra thông số</h2><div class="ltab"><table><thead><tr><th>Thông số</th><th>Cách đặt chuẩn</th><th>Lưu ý tránh lỗi</th></tr></thead><tbody>${l.params.map(p=>`<tr><td><b>${esc(p[0])}</b></td><td>${esc(p[1])}</td><td class="wn">${esc(p[2])}</td></tr>`).join('')}</tbody></table></div></section>`:''}
+${l.verify&&l.verify.length?`<section id="kiem-tra"><h2>Kiểm tra lại</h2><p class="sub2">Các lệnh chỉ đọc để xác nhận đã làm đúng.</p>${l.verify.map(x=>cb(x)).join('')}</section>`:''}
+${l.faults&&l.faults.length?`<section id="loi"><h2>Lỗi hay gặp</h2>${l.faults.map(f=>`<div class="flt"><div><span class="fk">Hiện tượng</span><p>${esc(f.sym)}</p></div><div><span class="fk">Nguyên nhân</span><p>${esc(f.cause)}</p></div><div><span class="fk ok">Cách xử lý</span><p>${esc(f.fix)}</p></div></div>`).join('')}${rel.length?`<div class="lrel"><span>Case liên quan:</span>${rel.map(c=>`<a href="${hrefOf(c)}">${esc(c.title)}</a>`).join('')}</div>`:''}</section>`:''}
+${l.quiz?`<section id="on-tap"><h2>Câu hỏi ôn tập</h2><div class="quiz" data-a="${l.quiz.a}"><p class="qq">${esc(l.quiz.q)}</p>${l.quiz.opts.map((o,i)=>`<button type="button" class="qo" data-qi="${i}"><i>${'ABCD'[i]}</i>${esc(o)}</button>`).join('')}<div class="qwhy" hidden>${esc(l.quiz.why)}</div></div></section>`:''}
+<div class="lnav no-print">${prev?`<a class="ab" href="#learn/${esc(prev.id)}">← Bài ${prev._n}: ${esc(prev.title)}</a>`:'<span></span>'}<button type="button" class="ab pri" id="lfin" data-next="${next?esc(next.id):''}">${ic('check','s')} ${next?`Hoàn thành & sang bài ${next._n}`:'Hoàn thành lộ trình'}</button></div>
+</main>
+<aside class="rail no-print"><div class="rl">Trên trang này</div><nav class="toc">${secs.map(([i,t])=>`<a data-act="go" data-id="${i}">${t}</a>`).join('')}</nav><div class="cta">${ic('check')}<div><b>Tiến độ được lưu</b><p>Bước đã tick và bài đã hoàn thành được nhớ trên trình duyệt này.</p></div></div></aside></div>`}
+function bindLesson(id){
+  const l=LESSON_BY_ID[id];mdlStop();MDL={m:l.model,i:0,t:null};mdlPaint();
+  const cks=$$('.ck'),total=cks.length;let done=lsGet('v6-learn-'+id,[]).filter(x=>x<total);
+  const upd=()=>{$('#pdone').textContent=done.length;$('#ldn').textContent=done.length;$('#pfill').style.width=(total?done.length/total*100:0)+'%'};
+  cks.forEach(li=>{const i=+li.dataset.k,inp=li.querySelector('input');inp.onchange=()=>{done=done.filter(x=>x!==i);if(inp.checked)done.push(i);li.classList.toggle('done',inp.checked);lsSet('v6-learn-'+id,done);upd()}});
+  $('#preset').onclick=()=>{done=[];cks.forEach(li=>{li.classList.remove('done');li.querySelector('input').checked=false});lsSet('v6-learn-'+id,[]);upd()};upd();
+  $$('.term').forEach(b=>b.onclick=()=>{const c=l.concepts[+b.dataset.term];$$('.term').forEach(x=>x.classList.toggle('on',x===b));$('#tdef').innerHTML=`<b>${esc(c.t)}</b><p>${esc(c.d)}</p>`});
+  $$('.qo').forEach(b=>b.onclick=()=>{const q=b.closest('.quiz'),a=+q.dataset.a,i=+b.dataset.qi;$$('.qo',q).forEach((x,k)=>{x.classList.toggle('right',k===a&&i===a);x.classList.toggle('wrong',k===i&&i!==a)});if(i===a){$$('.qo',q).forEach(x=>x.disabled=true);$('.qwhy',q).hidden=false}});
+  $('#lfin').onclick=()=>{const d=lDone();if(!d.includes(id))lsSet('v6-learn-done',d.concat(id));const n=$('#lfin').dataset.next;location.hash=n?'#learn/'+n:'#learn'};
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mdl]');if(b)mdlAct(b.dataset.mdl,+b.dataset.i)});
 /* ================= ĐỊNH TUYẾN ================= */
 let spyOn=false;
 function setNav(tab){$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab))}
@@ -337,6 +465,8 @@ function route(){
   if(id==='map'||/^[A-Z]\d+$/.test(id)){SC.br='all';if(/^[A-Z]\d+$/.test(id)&&DATA.left.concat(DATA.right).some(b=>b.id===id))SC.br=id;mount(pCommands(),'commands');updCommands();return}
   if(id==='cases'||id==='cases-ceph'||id==='cases-pve'||id==='cases-crit'||id==='cases-warn'||id.startsWith('cases-g:')){ST.plat=id==='cases-ceph'?'ceph':id==='cases-pve'?'pve':'all';ST.sev=id==='cases-crit'?'crit':id==='cases-warn'?'warn':'all';ST.grp=id.startsWith('cases-g:')?id.slice(8):'all';ST.q='';mount(pCases(),'cases');updCases();return}
   if(['cases-run','runbooks','scripts','cases-scr'].includes(id)||id.startsWith('script-')){SW.type=id==='scripts'||id==='cases-scr'||id.startsWith('script-')?'script':id==='runbooks'?'runbook':'all';mount(pWorkflows(),'workflows');updWorkflows();return}
+  if(id==='learn'){mount(pLearn(),'learn');return}
+  if(id.startsWith('learn/')){const lid=id.slice(6);if(!LESSON_BY_ID[lid]){notFound();return}mount(pLesson(lid),'learn');bindLesson(lid);bindVars();spy();return}
   if(id==='guides'||id==='cases-guide'){mount(pGuides(),'guides');return}
   let cid=null;if(id.startsWith('case/'))cid=id.slice(5);else if(id.startsWith('case-'))cid=id.slice(5);else if(id.startsWith('runbook/'))cid=id.slice(8);
   if(cid){const c=CASE_BY_ID[cid];if(!c){notFound();return}recentAdd(cid);if(c.kind==='runbook'){mount(pRunbook(cid),'workflows');bindRunbook(cid)}else mount(pCase(cid),'cases');bindVars();syncPin(cid);spy();return}
