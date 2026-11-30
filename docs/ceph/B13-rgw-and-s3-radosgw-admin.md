@@ -1,4 +1,4 @@
-# B13 · RGW và S3: user, bucket, quota
+# B13 · RGW và S3 (radosgw-admin)
 
 [← Mục lục](../../README.md) · Ceph · 79 lệnh · tên gốc: RGW and S3 (radosgw-admin)
 

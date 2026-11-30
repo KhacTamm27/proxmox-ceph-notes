@@ -168,7 +168,7 @@ Tài liệu cá nhân: 576 lệnh, 33 nhóm. Lệnh có ⚠ (29 lệnh) là lệ
 | B10 | [Placement group (PG)](docs/ceph/B10-placement-groups.md) | 16 | Tóm tắt, Liệt kê, Ánh xạ, Chi tiết, Scrub, Sửa lỗi, Ưu tiên, Upmap |
 | B11 | [Recovery, scrub và tinh chỉnh cấu hình](docs/ceph/B11-recovery-scrub-and-config-tuning.md) | 12 | Cấu hình, Backfill, Phục hồi, mClock, Scrub |
 | B12 | [RBD (đĩa VM)](docs/ceph/B12-rbd-vm-disks.md) | 26 | Liệt kê, Thông tin, Snapshot, Nhân bản, Sao chép, Đổi kích thước, Dung lượng, Thùng rác, Xóa, Hiệu năng, Đo hiệu năng, Ánh xạ |
-| B13 | [RGW và S3: user, bucket, quota](docs/ceph/B13-rgw-and-s3-radosgw-admin.md) | 79 | Dịch vụ & cấu hình, User, Khóa & quyền admin, Bucket & object, Index & chia shard, Hạn mức & giới hạn tốc độ, Mức sử dụng, Dọn rác & vòng đời, Placement & dữ liệu dư |
+| B13 | [RGW và S3 (radosgw-admin)](docs/ceph/B13-rgw-and-s3-radosgw-admin.md) | 79 | Dịch vụ & cấu hình, User, Khóa & quyền admin, Bucket & object, Index & chia shard, Hạn mức & giới hạn tốc độ, Mức sử dụng, Dọn rác & vòng đời, Placement & dữ liệu dư |
 | B19 | [RGW multisite (đồng bộ zone)](docs/ceph/B19-rgw-multisite-sync.md) | 18 | Cấu trúc zone, Trạng thái đồng bộ, Thay đổi cấu hình, Khôi phục đồng bộ |
 | B14 | [CephFS](docs/ceph/B14-cephfs.md) | 8 | Trạng thái, Tạo mới, Subvolume, Chuyển dự phòng, Xóa |
 | B15 | [Xác thực (cephx)](docs/ceph/B15-authentication-cephx.md) | 6 | Liệt kê, Xem, Tạo mới, Thay đổi, Xóa |

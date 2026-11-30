@@ -250,7 +250,7 @@ const ST={plat:'all',grp:'all',sev:'all',q:''};
 const caseText=c=>norm([c.title,c.symptoms,c.tags,c.causes,(CASE_META[c.id]||{}).error_line,(codesOf[c.id]||[]).join(' ')].join(' '));
 const CASE_TEXT=Object.fromEntries(issueCases.map(c=>[c.id,caseText(c)]));
 function caseRow(c,toks){const m=CASE_META[c.id]||{},s=sevOf(c.id);return `<a class="row" href="${hrefOf(c)}"><span class="dot ${s}"></span><div class="rb"><div class="rt">${hl(c.title,toks)}</div><code>${hl(m.error_line||c.symptoms||'',toks)}</code></div><span class="pf">${scopeN(c)}</span><span class="sev ${s}">${SEVN[s]}</span>${ic('chev','s ch')}</a>`}
-function visibleCases(){/* dùng chung bộ tìm với Ctrl K: từ đồng nghĩa, không dấu, khớp một phần, xếp hạng */const toks=toksOf(ST.q);const pool=ST.q.trim()?INDEX.query(ST.q).cases.filter(x=>x.c.kind!=='runbook').map(x=>x.c):issueCases;return{toks,list:pool.filter(c=>(ST.plat==='all'||c.scope===ST.plat)&&(ST.sev==='all'||sevOf(c.id)===ST.sev)&&(ST.grp==='all'||grpOf(c.id)===ST.grp))}}
+function visibleCases(){/* dùng chung bộ tìm với Ctrl K: từ đồng nghĩa, không dấu, khớp một phần, xếp hạng */const toks=toksOf(ST.q);const pool=ST.q.trim()?INDEX.query(ST.q).cases.filter(x=>x.c.kind!=='runbook').map(x=>x.c):issueCases;const keep=c=>(ST.plat==='all'||c.scope===ST.plat)&&(ST.sev==='all'||sevOf(c.id)===ST.sev)&&(ST.grp==='all'||grpOf(c.id)===ST.grp);let list=pool.filter(keep),moved='';if(ST.q.trim()&&!list.length&&pool.length&&(ST.grp!=='all'||ST.sev!=='all'||ST.plat!=='all')){moved=[ST.grp!=='all'?ST.grp:'',ST.sev!=='all'?SEVN[ST.sev]:'',ST.plat!=='all'?(ST.plat==='ceph'?'Ceph':'Proxmox'):''].filter(Boolean).join(', ');ST.grp='all';ST.sev='all';ST.plat='all';list=pool}return{toks,list,moved}}
 function pCases(){
   const gs=[...new Set(issueCases.map(c=>grpOf(c.id)))];
   const side=`<aside class="side"><div class="sl">Nền tảng</div><div id="sidePlat"></div><div class="sl">Thành phần</div><div id="sideGrp"></div></aside>`;
@@ -258,10 +258,10 @@ function pCases(){
   return `<div class="in lay">${side}<main class="mn"><div id="casesCrumb">${crumb([['Trang chủ','#home'],['Sự cố']])}</div><div class="ttl"><h1>Sự cố</h1><span class="tct" id="tct"></span></div><p class="sub2">Chọn theo thành phần, hoặc dán câu lỗi để lọc ngay.</p>
 <div class="tool"><div class="fin">${ic('search')}<input id="fi" value="${esc(ST.q)}" placeholder="Lọc theo tiêu đề hoặc câu lỗi… (vd: AUTH_INSECURE, rgw, quorum)" autocomplete="off"></div>
 <div class="chips" id="sevChips">${[['all','Tất cả mức độ',''],['crit','Nghiêm trọng '+n('Nghiêm trọng'),'crit'],['warn','Cảnh báo '+n('Cảnh báo'),'warn'],['info','Hướng dẫn '+n('Hướng dẫn'),'info']].map(([v,l,d])=>`<a data-act="sev" data-v="${v}">${d?`<span class="dot ${d}"></span>`:''}${l}</a>`).join('')}</div></div>
-<div id="caseGroups"></div><div class="fempty" id="fempty" hidden><b>Không có sự cố nào khớp.</b><br>Thử từ khác, hoặc nhấn Ctrl K để tìm cả lệnh và quy trình.</div></main>
+<div class="callout info" id="fmoved" hidden style="margin-top:14px"></div><div id="caseGroups"></div><div class="fempty" id="fempty" hidden><b>Không có sự cố nào khớp.</b><br>Thử từ khác, hoặc nhấn Ctrl K để tìm cả lệnh và quy trình.</div></main>
 <aside class="rail" id="caseRail"></aside></div>`}
 function updCases(){
-  const {toks,list}=visibleCases(),gs={};list.forEach(c=>(gs[grpOf(c.id)]=gs[grpOf(c.id)]||[]).push(c));
+  const {toks,list,moved}=visibleCases(),gs={};{const mv=$('#fmoved');if(mv){mv.hidden=!moved;mv.innerHTML=moved?`Không có sự cố khớp “${esc(ST.q)}” trong bộ lọc <b>${esc(moved)}</b>, đang hiện kết quả ở mọi nhóm.`:''}}list.forEach(c=>(gs[grpOf(c.id)]=gs[grpOf(c.id)]||[]).push(c));
   $('#caseGroups').innerHTML=Object.keys(gs).map(g=>`<section class="grp" id="grp-${esc(g)}"><h3>${ic(CASE_ICON[g]||'file','gi')}${esc(g)}<span>${gs[g].length}</span></h3><div class="rows">${gs[g].map(c=>caseRow(c,toks)).join('')}</div></section>`).join('');
   $('#fempty').hidden=!!list.length;
   $('#tct').textContent=(ST.q||ST.plat!=='all'||ST.sev!=='all'||ST.grp!=='all')?`Hiện ${list.length} / ${issueCases.length} sự cố`+(ST.q?` cho “${ST.q}”`:''):`${issueCases.length} sự cố · cập nhật ${fmtD(BUILD)}`;
@@ -276,21 +276,24 @@ function updCases(){
 const SC={br:'all',risk:'all',q:''};
 function pCommands(){return `<div class="in lay"><aside class="side"><div class="sl">Nhóm lệnh</div><div id="cmdSide"></div></aside><main class="mn">${crumb([['Trang chủ','#home'],['Lệnh']])}<div class="ttl"><h1>Lệnh</h1><span class="tct" id="cmdCount"></span></div><p class="sub2">Thư viện lệnh theo nhóm, mỗi lệnh có nhãn rủi ro. Nhấn Sao chép để lấy lệnh.</p>
 <div class="tool"><div class="fin">${ic('search')}<input id="cfi" value="${esc(SC.q)}" placeholder="Lọc lệnh hoặc mô tả… (vd: osd tree, pvecm, noout)" autocomplete="off"></div><div class="chips" id="riskChips"></div></div>
-<div id="cmdGroups"></div><div class="fempty" id="cempty" hidden><b>Không có lệnh nào khớp.</b></div></main><aside class="rail"><div class="rl">Mức rủi ro</div>${ctaRisk}</aside></div>`}
+<div class="callout info" id="cmoved" hidden style="margin-top:14px"></div><div id="cmdGroups"></div><div class="fempty" id="cempty" hidden><b>Không có lệnh nào khớp.</b></div></main><aside class="rail"><div class="rl">Mức rủi ro</div>${ctaRisk}</aside></div>`}
 function updCommands(){
-  const toks=toksOf(SC.q),tx=x=>norm([x.it.c,x.it.p,x.it.v,x.it.k,x.s.name,SN(x.s.name),x.b.name,BN(x.b)].join(' '));
-  const base=allCmds.filter(x=>toks.every(t=>(x._t||(x._t=tx(x))).includes(t))&&(SC.br==='all'||x.b.id===SC.br));
+  // Dùng chung bộ tìm với Ctrl K (từ đồng nghĩa, không dấu, xếp hạng). Nhóm đang chọn không có kết quả mà nhóm khác có thì tự chuyển sang Tất cả và báo rõ.
+  const toks=toksOf(SC.q),hits=SC.q.trim()?INDEX.query(SC.q).commandHits:allCmds;
+  let moved='';if(SC.br!=='all'&&SC.q.trim()&&hits.length&&!hits.some(x=>x.b.id===SC.br)){const ob=DATA.left.concat(DATA.right).find(b=>b.id===SC.br);moved=ob?BN(ob):SC.br;SC.br='all'}
+  const base=hits.filter(x=>SC.br==='all'||x.b.id===SC.br);
   const cnt=r=>base.filter(x=>r==='all'||cmdRisk(x.it.c)===r).length;
   const list=base.filter(x=>SC.risk==='all'||cmdRisk(x.it.c)===SC.risk);
   const by={};list.forEach(x=>(by[x.b.id]=by[x.b.id]||{b:x.b,rows:[]}).rows.push(x));
   $('#cmdGroups').innerHTML=Object.values(by).map(({b,rows})=>`<section class="grp" id="cmd-${esc(b.id)}"><h3>${ic('term','gi')}${esc(BN(b))}<span>${rows.length}</span></h3><div class="rows">${rows.map(x=>{const r=cmdRisk(x.it.c);return `<div class="row crow"><div class="rb"><code>${hl(x.it.c,toks)}</code><div class="cdesc">${hl(x.it.v||x.it.p||'',toks)}</div></div><span class="pf">${esc(SN(x.s.name))}</span><span class="rk ${r}">${RKL[r]}</span><button class="ab" type="button" data-act="copy" data-cmd="${esc(x.it.c)}">${ic('copy','s')}<span>Sao chép</span></button></div>`}).join('')}</div></section>`).join('');
   $('#cempty').hidden=!!list.length;
+  const mv=$('#cmoved');if(mv){mv.hidden=!moved;mv.innerHTML=moved?`Không có lệnh khớp “${esc(SC.q)}” trong nhóm <b>${esc(moved)}</b>, đang hiện kết quả ở mọi nhóm.`:''}
   $('#cmdCount').textContent=(SC.q||SC.br!=='all'||SC.risk!=='all')?`Hiện ${list.length} / ${allCmds.length} lệnh`:`${allCmds.length} lệnh · ${DATA.left.length+DATA.right.length} nhóm`;
   $('#riskChips').innerHTML=[['all','Tất cả'],['ro','chỉ đọc'],['chg','thay đổi'],['dg','nguy hiểm']].map(([v,l])=>`<a data-act="crisk" data-v="${v}" class="${SC.risk===v?'on':''}">${v==='all'?'':`<span class="dot ${v==='ro'?'':v==='chg'?'warn':'crit'}" ${v==='ro'?'style="background:var(--ok)"':''}></span>`}${l} ${cnt(v)}</a>`).join('');
-  const all=allCmds.filter(x=>toks.every(t=>(x._t||(x._t=tx(x))).includes(t))&&(SC.risk==='all'||cmdRisk(x.it.c)===SC.risk));
+  const all=hits.filter(x=>SC.risk==='all'||cmdRisk(x.it.c)===SC.risk);
   const bc={};all.forEach(x=>bc[x.b.id]=(bc[x.b.id]||0)+1);
   const branches=DATA.left.concat(DATA.right);
-  $('#cmdSide').innerHTML=sideA('Tất cả',all.length,SC.br==='all','data-act="cbr" data-v="all"')+branches.filter(b=>bc[b.id]).map(b=>sideA(BN(b),bc[b.id],SC.br===b.id,`data-act="cbr" data-v="${esc(b.id)}"`)).join('');
+  $('#cmdSide').innerHTML=sideA('Tất cả',all.length,SC.br==='all','data-act="cbr" data-v="all"')+branches.filter(b=>bc[b.id]||SC.br===b.id).map(b=>sideA(BN(b),bc[b.id]||0,SC.br===b.id,`data-act="cbr" data-v="${esc(b.id)}"`)).join('');
 }
 /* ================= QUY TRÌNH ================= */
 const SW={type:'all',grp:'all',risk:'all',nodt:false,q:''};
@@ -298,11 +301,11 @@ const hasDt=m=>/^có/i.test(m.downtime||'');
 function scriptRisk(s){const rs=(s.usage||[]).map(u=>COMMAND_RISK[u.c]).filter(Boolean);return rs.includes('dg')?'dg':rs.includes('chg')?'chg':rs.length?'ro':''}
 function scriptHref(s){return(REPO?GH+'/blob/main/docs/':'')+'scripts/'+s.id+'.md'}
 function pWorkflows(){return `<div class="in lay"><aside class="side"><div class="sl">Loại</div><div id="wType"></div><div class="sl">Chủ đề</div><div id="wGrp"></div></aside><main class="mn">${crumb([['Trang chủ','#home'],['Quy trình']])}<div class="ttl"><h1>Quy trình</h1><span class="tct">${runCases.length} runbook · ${SCRIPTS.length} script</span></div><p class="sub2">Hướng dẫn từng bước cho thao tác có kế hoạch: nâng cấp, bảo trì, di chuyển VM, storage.</p>
-<div class="tool"><div class="fin">${ic('search')}<input id="wfi" value="${esc(SW.q)}" placeholder="Lọc quy trình… (vd: ceph, zfs, esxi, iscsi)" autocomplete="off"></div><div class="chips" id="wChips"></div></div><div id="wList"></div><div class="fempty" id="wempty" hidden><b>Không có quy trình nào khớp.</b></div></main><aside class="rail" id="wRail"></aside></div>`}
+<div class="tool"><div class="fin">${ic('search')}<input id="wfi" value="${esc(SW.q)}" placeholder="Lọc quy trình… (vd: ceph, zfs, esxi, iscsi)" autocomplete="off"></div><div class="chips" id="wChips"></div></div><div class="callout info" id="wmoved" hidden style="margin-top:14px"></div><div id="wList"></div><div class="fempty" id="wempty" hidden><b>Không có quy trình nào khớp.</b></div></main><aside class="rail" id="wRail"></aside></div>`}
 function updWorkflows(){
   const toks=toksOf(SW.q),R=SW.q.trim()?INDEX.query(SW.q):null;
   const rbAll=R?R.cases.filter(x=>x.c.kind==='runbook').map(x=>x.c):runCases;
-  const rbs=rbAll.filter(c=>{const m=RUNBOOK_META[c.id]||{};return(SW.grp==='all'||m.group===SW.grp)&&(SW.risk==='all'||m.risk===SW.risk)&&(!SW.nodt||!hasDt(m))});
+  const keepRb=c=>{const m=RUNBOOK_META[c.id]||{};return(SW.grp==='all'||m.group===SW.grp)&&(SW.risk==='all'||m.risk===SW.risk)&&(!SW.nodt||!hasDt(m))};let rbs=rbAll.filter(keepRb),wmoved='';if(R&&!rbs.length&&rbAll.length&&(SW.grp!=='all'||SW.risk!=='all'||SW.nodt)){wmoved=[SW.grp!=='all'?SW.grp:'',SW.risk!=='all'?(RISKN[SW.risk]||[])[1]:'',SW.nodt?'không downtime':''].filter(Boolean).join(', ');SW.grp='all';SW.risk='all';SW.nodt=false;rbs=rbAll}{const mv=$('#wmoved');if(mv){mv.hidden=!wmoved;mv.innerHTML=wmoved?`Không có quy trình khớp “${esc(SW.q)}” trong bộ lọc <b>${esc(wmoved)}</b>, đang hiện kết quả ở mọi nhóm.`:''}}
   const showRb=SW.type!=='script',showSc=SW.type!=='runbook'&&SW.grp==='all'&&SW.risk==='all'&&!SW.nodt;
   const scs=showSc?(R?R.scripts.map(x=>x.s):SCRIPTS):[];
   const gs={};(showRb?rbs:[]).forEach(c=>{const g=(RUNBOOK_META[c.id]||{}).group||'Khác';(gs[g]=gs[g]||[]).push(c)});

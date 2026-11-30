@@ -4,7 +4,7 @@
 
 Ký hiệu: `[chỉ đọc]` chỉ xem trạng thái, không thay đổi hệ thống; `⚠ NGUY HIỂM` phá hủy hoặc ảnh hưởng dịch vụ; không ghi chú gì là lệnh có thay đổi cấu hình hoặc trạng thái, đọc kỹ trước khi chạy.
 
-[← B13 RGW và S3: user, bucket, quota](../ceph/B13-rgw-and-s3-radosgw-admin.md) · [B14 CephFS →](../ceph/B14-cephfs.md)
+[← B13 RGW và S3 (radosgw-admin)](../ceph/B13-rgw-and-s3-radosgw-admin.md) · [B14 CephFS →](../ceph/B14-cephfs.md)
 
 ## Cấu trúc zone (Topology)
 
