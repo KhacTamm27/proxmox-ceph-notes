@@ -2,7 +2,7 @@
   ["ổ cứng", "ổ đĩa", "ổ", "đĩa", "disk", "disks", "drive", "hdd", "ssd", "nvme"],
   ["khởi động lại", "reboot", "rebooted", "restart", "boot lại"],
   ["tắt", "tắt máy", "shutdown", "poweroff", "power off", "stop"],
-  ["bật", "khởi động", "start", "startup", "power on", "boot"],
+  ["bật", "khởi động", "start", "startup", "power on", "boot", "enable", "enabled", "kích hoạt", "activate"],
   ["treo", "đơ", "hang", "hung", "freeze", "frozen", "stuck", "kẹt", "không phản hồi", "timeout"],
   ["chậm", "slow", "lag", "latency", "độ trễ"],
   ["mạng", "network", "nic", "card mạng", "interface", "net"],
@@ -63,5 +63,8 @@
   ["rados permission denied", "RADOS permission denied", "handle_auth_bad_method", "permission denied ceph", "ceph authentication denied"],
   ["pg inconsistent", "pg inconsistent", "scrub error", "scrub errors", "khong khop ban sao", "không khớp bản sao"],
   ["recovery wait", "recovery_wait", "pg recovery wait", "pg treo recovery"],
-  ["aes256k", "rotate cephx", "rotate key", "cephx key", "cephx aes"]
+  ["aes256k", "rotate cephx", "rotate key", "cephx key", "cephx aes"],
+  ["người mới", "bắt đầu", "beginner", "getting started", "từ đầu", "newbie"],
+  ["sdn", "software defined network", "vnet"],
+  ["vxlan", "overlay"]
 ]

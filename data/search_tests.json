@@ -65,5 +65,19 @@
  {"q": "AUTH_INSECURE", "top_case": "clustertamm-su-co-2026-11"},
  {"q": "aes256k", "top_case": "clustertamm-su-co-2026-11"},
  {"q": "mon_host recovery_wait", "top_case": "clustertamm-su-co-2026-11"},
- {"q": "pg repair BlueFS", "top_case": "clustertamm-su-co-2026-11"}
+ {"q": "pg repair BlueFS", "top_case": "clustertamm-su-co-2026-11"},
+ {"q": "cài proxmox", "top_lesson": "install-iso"},
+ {"q": "tạo cluster", "top_lesson": "create-cluster"},
+ {"q": "thêm node vào cluster", "top_lesson": "create-cluster"},
+ {"q": "bật ha", "top_lesson": "ha-basic"},
+ {"q": "enable ha", "top_lesson": "ha-basic"},
+ {"q": "cấu hình vlan", "top_lesson": "bridge-vlan"},
+ {"q": "cấu hình bond", "top_lesson": "bond-lacp"},
+ {"q": "cài ceph", "top_lesson": "ceph-on-pve"},
+ {"q": "tạo pool ceph", "top_lesson": "ceph-on-pve"},
+ {"q": "phân quyền user", "top_lesson": "access-rbac"},
+ {"q": "firewall", "top_lesson": "firewall-basic"},
+ {"q": "sdn", "top_lesson": "sdn-zones"},
+ {"q": "2 node", "top_lesson": "quorum-qdevice"},
+ {"q": "người mới", "top_lesson": "plan-cluster"}
 ]

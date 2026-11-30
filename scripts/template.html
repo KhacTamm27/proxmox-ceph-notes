@@ -96,6 +96,8 @@ html{scroll-behavior:smooth;overflow-x:hidden}
 .qwhy{margin-top:10px;font-size:14px;color:var(--ok)}
 .lnav{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;flex-wrap:wrap}.lnav .ab{height:auto;min-height:36px;padding:6px 12px}
 @media(max-width:1000px){.lhero{grid-template-columns:minmax(0,1fr)}.flt{grid-template-columns:minmax(0,1fr)}.lls .lmin{display:none}}
+.lstart{display:flex;align-items:center;gap:18px;padding:18px 20px;border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border));border-radius:var(--r);background:var(--accbg)}.lsi{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--primary);color:var(--canvas);flex:none}.lsi .ic{width:22px}.lst2{flex:1;min-width:0}.lst2 b{font-size:16px;color:var(--heading)}.lst2 p{margin:4px 0 8px;color:var(--body);font-size:14px}.lsm{display:flex;flex-wrap:wrap;gap:6px}.lsm a{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--body)}.lsm a:hover{color:var(--primary);border-color:var(--primary)}.lstart .ab{flex:none}
+@media(max-width:1000px){.lstart{flex-direction:column;align-items:flex-start}}
 /* Header: menu không xuống dòng; 1001–1279px thu ô tìm kiếm thành icon + Ctrl K */
 .nav a,.lt,.sbtn{white-space:nowrap}
 .nav{flex:none}
@@ -157,7 +159,7 @@ html{scroll-behavior:smooth;overflow-x:hidden}
 <script>/*__RISK_JS__*/</script>
 <script>
 const DATA=/*__DATA__*/null,CASES=/*__CASES__*/[],CASE_META=/*__CASE_META__*/{},COMMAND_RISK=/*__COMMAND_RISK__*/{},RUNBOOK_META=/*__RUNBOOK_META__*/{},LEARN=/*__LEARN__*/{modules:[]},HEALTH=/*__HEALTH_CODES__*/{},SCRIPTS=/*__SCRIPTS__*/[],GUIDES=/*__GUIDES__*/[],TRIAGE=/*__TRIAGE__*/[],SYNONYMS=/*__SYNONYMS__*/[],TOPICS=/*__TOPICS__*/{},LABELS=/*__LABELS__*/{},DATES=/*__DATES__*/{},REPO="/*__REPO__*/",BUILD="/*__BUILD_DATE__*/";
-const ENGINE=createSearch(SYNONYMS),INDEX=createIndex(ENGINE,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES,TOPICS,LABELS});
+const ENGINE=createSearch(SYNONYMS),INDEX=createIndex(ENGINE,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES,TOPICS,LABELS,LEARN});
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const GH='https://github.com/'+(REPO||'KhacTamm27/proxmox-ceph-notes');
@@ -232,10 +234,11 @@ function pHome(){
 <div class="h2l"><span class="pill"><span class="pdot"></span>Cập nhật ${fmtS(BUILD)} · Proxmox VE 9 · Ceph Squid 19</span>
 <h1>Gặp lỗi trên cluster?<br><span class="grad">Tra ra cách xử lý</span> trong vài giây.</h1>
 <p class="sub">Dán nguyên câu lỗi từ terminal: sổ tay trả về đúng sự cố, các bước kiểm tra an toàn và lệnh cần chạy.</p>
-<div class="bigs" id="bigSearch" role="button" tabindex="0">${ic('search')}<span>Dán câu lỗi, ví dụ: <code>no quorum</code> <code>PG_DAMAGED</code></span><kbd>Ctrl K</kbd></div>
+<div class="bigs" id="bigSearch" role="button" tabindex="0">${ic('search')}<span>Dán câu lỗi hoặc gõ việc cần làm: <code>no quorum</code> <code>tạo cluster</code></span><kbd>Ctrl K</kbd></div>
 <div class="pop"><span>Hay tìm:</span>${['mất quorum','OSD down','PG inconsistent','VM locked','RGW 503'].map(q=>`<a data-act="q" data-q="${esc(q)}">${esc(q)}</a>`).join('')}</div></div>
 <div class="h2r"><div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@pve1: ~ ceph health detail</span></div><div class="tbody"><div class="tcmd"><b>$</b> ceph health detail</div>${tl}<div class="tfoot"><a class="tan" href="#health">Dán output của bạn để phân tích →</a>${ic('shield','s')} Mỗi cảnh báo đều có case tương ứng · bấm để mở</div></div></div></div></div>
 <div class="in"><div class="strip">${strip}</div></div></section>
+<section class="in sec"><div class="lstart"><div class="lsi">${ic('book')}</div><div class="lst2"><b>Mới bắt đầu với Proxmox + Ceph?</b><p>Lộ trình ${LESSONS.length} bài từ quy hoạch, cài đặt, dựng cluster 3 node, network, Ceph đến backup, phân quyền và diễn tập sự cố. Mỗi bài có mô hình chạy từng bước.</p><div class="lsm">${LEARN.modules.map((m,i)=>`<a href="#learn/${esc(m.lessons[0].id)}">${i+1}. ${esc(m.title)}</a>`).join('')}</div></div><a class="ab pri" href="#learn">${(()=>{const d=lDone().length;return d?'Học tiếp ('+d+'/'+LESSONS.length+')':'Bắt đầu lộ trình'})()} ${ic('arrow','s')}</a></div></section>
 <section class="in sec"><div class="sh"><h2>Bạn đang thấy gì?</h2><a href="#cases">Tất cả sự cố ${ic('chev','s')}</a></div><div class="tiles">${tiles}</div></section>
 <section class="in sec" id="recent"><div class="sh"><h2>Đã ghim &amp; xem gần đây</h2><span class="mut small2">Lưu trên trình duyệt này</span></div><div class="rgrid2"><div class="col"><div class="ch">${ic('pin')}<h2>Đã ghim</h2></div><ul class="lst" id="pinned">${lstHTML(pinsGet(),'Chưa ghim gì. Bấm nút Ghim trên trang case hoặc quy trình.')}</ul></div><div class="col"><div class="ch">${ic('clock')}<h2>Xem gần đây</h2></div><ul class="lst" id="recentl">${lstHTML(recentGet(),'Chưa xem case nào. Mở một case, nó sẽ hiện ở đây.')}</ul></div></div></section>
 <section class="in sec three"><div class="col"><div class="ch">${ic('warn')}<h2>Sự cố hay gặp</h2></div><ul class="hot">${hot}</ul></div>
@@ -504,7 +507,7 @@ function runP(q){
   if(!query){
     const pins=pinsGet().filter(x=>CASE_BY_ID[x.id]),rec=recentGet().filter(x=>CASE_BY_ID[x.id]);
     let h='';if(rec.length)h+=grpH('Gần đây',rec.length,rec.slice(0,5).map(x=>rowPlain(x,[])).join(''));if(pins.length)h+=grpH('Đã ghim',pins.length,pins.slice(0,5).map(x=>rowPlain(x,[])).join(''));
-    h+='<div class="phint"><b>Gợi ý:</b> dán nguyên câu lỗi như <code>PG_DAMAGED</code>, <code>no quorum</code> hoặc gõ <code>osd down</code>, <code>rgw 503</code>.</div>';
+    h+='<div class="phint"><b>Gợi ý:</b> dán nguyên câu lỗi như <code>PG_DAMAGED</code>, <code>no quorum</code>; hoặc gõ việc cần làm như <code>tạo cluster</code>, <code>cấu hình vlan</code>, <code>bật ha</code>. Mới bắt đầu: <a href="#learn">lộ trình Triển khai</a>.</div>';
     pres.innerHTML=h;pc.textContent='';sel=0;paintP();return}
   const toks=toksOf(query),hk=healthCodeOf(query);let h='',total=0;
   if(hk){const hh=HEALTH[hk],c=CASE_BY_ID[hh.case_id],s=SEV[hh.severity]||'info';
@@ -513,10 +516,11 @@ function runP(q){
   else{
     const r=INDEX.query(query),cs=r.cases.filter(x=>x.c.kind!=='runbook').map(x=>x.c),rbs=r.cases.filter(x=>x.c.kind==='runbook').map(x=>x.c),cm=r.commands,sc=r.scripts.map(x=>x.s),gd=r.guides.map(x=>x.g);
     const hc=Object.keys(HEALTH).filter(k=>norm(k.replace(/_/g,' ')).includes(toks.join(' '))||toks.every(t=>norm(k).includes(t)));
-    total=cs.length+cm.length+rbs.length+sc.length+gd.length+hc.length;
+    const ls=r.lessons||[];total=cs.length+cm.length+rbs.length+sc.length+gd.length+hc.length+ls.length;
     if(!total){body.classList.add('noprev');pres.innerHTML=`<div class="pempty"><b>Không tìm thấy “${esc(query)}”</b><p>Thử bỏ bớt từ, gõ không dấu, hoặc dán phần chính của câu lỗi (vd: <code>no quorum</code> thay vì cả dòng log).</p><p>Hoặc xem theo nhóm: <a href="#cases-g:OSD">OSD</a> · <a href="#cases-g:PG">PG</a> · <a href="#cases-g:${encodeURIComponent('Cluster & HA')}">Cluster &amp; HA</a> · <a href="#cases-g:${encodeURIComponent('RGW/S3')}">RGW / S3</a></p></div>`;$('#pprev').innerHTML='';pc.textContent='0 kết quả';sel=0;return}
     if(total===1&&cs.length===1)h+='<div class="pexact">✓ Khớp chính xác 1 sự cố. Nhấn Enter để mở.</div>';
     const more=(n,max,name,go)=>n>max?`<a class="pall" data-act="pall" data-go="${go}">Xem tất cả ${n} ${name} →</a>`:'';
+    if(ls.length)h+=grpH('Bài hướng dẫn',ls.length,ls.slice(0,3).map(x=>`<div class="pr" data-i="${flat.push({t:'lesson',x})-1}">${ic('book','s')}<div class="prb"><div>${hl(x.l.title,toks)}</div></div><span class="pf">Bài ${x.n}</span></div>`).join(''));
     if(cs.length)h+=grpH('Sự cố',cs.length,cs.slice(0,6).map(c=>rowCase(c,toks)).join('')+more(cs.length,6,'sự cố','cases'));
     if(hc.length)h+=grpH('Mã health',hc.length,hc.slice(0,3).map(k=>{const hh=HEALTH[k];return `<div class="pr" data-i="${flat.push({t:'health',k})-1}"><span class="dot ${SEV[hh.severity]||'info'}"></span><div class="prb"><div><code class="pcmd">${hl(k,toks)}</code></div><code style="font-family:var(--font)">${esc(hh.desc)}</code></div><span class="pf">Ceph</span></div>`}).join(''));
     if(cm.length)h+=grpH('Lệnh',cm.length,cm.slice(0,5).map(x=>{const rk=cmdRisk(x.it.c);return `<div class="pr" data-i="${flat.push({t:'cmd',x})-1}"><code class="pcmd">${hl(x.it.c,toks)}</code><div class="prb sm">${hl(x.it.v||x.it.p||'',toks)}</div><span class="rk ${rk}">${RKL[rk]}</span></div>`}).join('')+more(cm.length,5,'lệnh','commands'));
@@ -532,6 +536,7 @@ function paintP(){
   else if(x.t==='cmd'){const rk=cmdRisk(x.x.it.c);p.innerHTML=`<div class="pvk">Lệnh · ${esc(SN(x.x.s.name))}</div><code class="pvc big">${esc(x.x.it.c)}</code><p>${esc(x.x.it.v||x.x.it.p||'')}</p><span class="rk ${rk}">${RKL[rk]}</span><div class="pvb">Enter để sao chép</div>`}
   else if(x.t==='health'){const hh=HEALTH[x.k];p.innerHTML=`<div class="pvk">Mã health</div><code class="pvc big">${x.k}</code><p>${esc(hh.desc)}</p><span class="sev ${SEV[hh.severity]||'info'}">${esc(hh.severity)}</span><div class="pvb">Enter để mở ${CASE_BY_ID[hh.case_id]?'case xử lý':'bảng mã health'}</div>`}
   else if(x.t==='rb'){const m=RUNBOOK_META[x.c.id]||{};p.innerHTML=`<div class="pvk">Quy trình · ${esc(m.group||'')}</div><h4>${esc(x.c.title)}</h4><p>${m.duration?'Thời gian ước tính: '+esc(m.duration):''}</p><div class="pvb">Enter để mở</div>`}
+  else if(x.t==='lesson'){const l=x.x.l;p.innerHTML=`<div class="pvk">Bài hướng dẫn ${x.x.n} · ${esc(x.x.m.title)}</div><h4>${esc(l.title)}</h4>${lvlChip(l)} <span class="mut">${l.minutes} phút</span><p>${esc(l.goal)}</p><div class="pvl">Trong bài</div><ul><li>Mô hình chạy từng bước</li><li>${(l.steps||[]).length} bước thực hiện</li>${l.quiz?'<li>Câu hỏi ôn tập</li>':''}</ul><div class="pvb">Enter để mở</div>`}
   else if(x.t==='script')p.innerHTML=`<div class="pvk">Script</div><h4>${esc(x.s.title)}</h4><code class="pvc">${esc(x.s.file)}</code><p>${esc(x.s.goal||'')}</p><div class="pvb">Enter để mở</div>`;
   else p.innerHTML=`<div class="pvk">Bài viết</div><h4>${esc(x.g.title)}</h4><p>${esc(x.g.summary||'')}</p><div class="pvb">Enter để mở</div>`;
 }
@@ -540,6 +545,7 @@ function activate(i){
   if(x.t==='cmd'){copyText(x.x.it.c);closeP();return}
   closeP();
   if(x.t==='case'||x.t==='rb')location.hash=hrefOf(x.c);
+  else if(x.t==='lesson')location.hash='#learn/'+x.x.l.id;
   else if(x.t==='health'){const c=CASE_BY_ID[HEALTH[x.k].case_id];location.hash=c?hrefOf(c):'#health'}
   else if(x.t==='script')window.open(scriptHref(x.s),'_blank');
   else window.open((REPO?GH+'/blob/main/':'../')+x.g.file,'_blank');

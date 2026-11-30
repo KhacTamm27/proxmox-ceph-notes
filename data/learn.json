@@ -311,7 +311,13 @@
             ],
             "a": 1,
             "why": "Corosync gửi nhịp tim liên tục; trễ hoặc mất gói làm node bị coi là chết."
-          }
+          },
+          "tags": "quy hoạch phần cứng thiết kế cluster 3 node chuẩn bị ip mạng vlan mtu ram cpu người mới bắt đầu planning hardware requirements yêu cầu hệ thống",
+          "topics": [
+            "cluster",
+            "network",
+            "host"
+          ]
         }
       ]
     },
@@ -569,6 +575,10 @@
           "related": [
             "pve-install-no-signal",
             "pve-host-rebuild-no-config-backup"
+          ],
+          "tags": "cài proxmox cài đặt pve iso usb rufus ventoy idrac ipmi ilo zfs raid1 hostname ip 8006 install người mới bắt đầu",
+          "topics": [
+            "host"
           ]
         },
         {
@@ -822,6 +832,11 @@
           "related": [
             "clock-skew",
             "rb-pve-config-backup"
+          ],
+          "tags": "sau khi cài repo no subscription enterprise 401 apt update upgrade cập nhật chrony ntp đồng bộ giờ hostname hosts subscription key post install",
+          "topics": [
+            "host",
+            "upgrade"
           ]
         }
       ]
@@ -1084,7 +1099,11 @@
             ],
             "a": 1,
             "why": "Quorum là đa số: 3 phiếu thì cần 2."
-          }
+          },
+          "tags": "tạo cluster join node thêm node vào cluster pvecm create add corosync link0 link1 create cluster gộp node",
+          "topics": [
+            "cluster"
+          ]
         },
         {
           "id": "quorum-qdevice",
@@ -1291,7 +1310,11 @@
             ],
             "a": 1,
             "why": "Node còn sống + QDevice = 2 trên tổng 3 phiếu."
-          }
+          },
+          "tags": "quorum qdevice cluster 2 node hai node phiếu vote corosync qnetd witness mất quorum",
+          "topics": [
+            "cluster"
+          ]
         },
         {
           "id": "ha-basic",
@@ -1567,7 +1590,12 @@
             ],
             "a": 1,
             "why": "Hai bản VM cùng ghi một đĩa sẽ làm hỏng dữ liệu; fencing loại bỏ khả năng đó."
-          }
+          },
+          "tags": "ha high availability bật ha enable ha failover fencing watchdog tự khởi động lại vm node hỏng ha-manager",
+          "topics": [
+            "cluster",
+            "vm"
+          ]
         },
         {
           "id": "live-migration",
@@ -1818,7 +1846,12 @@
             ],
             "a": 1,
             "why": "x86-64-v2-AES chỉ dùng tập lệnh chung mà cả hai bên đều có."
-          }
+          },
+          "tags": "live migrate migration di chuyển vm giữa node cpu type host x86-64-v2-aes không gián đoạn online",
+          "topics": [
+            "vm",
+            "cluster"
+          ]
         },
         {
           "id": "ha-rules-pve9",
@@ -2114,7 +2147,12 @@
             ],
             "a": 1,
             "why": "Resource affinity negative (Keep Separate) ép các VM ở các node khác nhau."
-          }
+          },
+          "tags": "ha rules affinity anti affinity tách vm keep separate node affinity ha group pve 9 crs disarm ha freeze bảo trì cluster",
+          "topics": [
+            "cluster",
+            "vm"
+          ]
         }
       ]
     },
@@ -2354,7 +2392,11 @@
             ],
             "a": 1,
             "why": "Bridge VLAN-aware tự gắn tag theo VLAN Tag của từng card mạng VM."
-          }
+          },
+          "tags": "cấu hình vlan bridge vmbr0 vlan aware trunk tag linux bridge network interfaces cấu hình mạng",
+          "topics": [
+            "network"
+          ]
         },
         {
           "id": "bond-lacp",
@@ -2579,7 +2621,11 @@
             ],
             "a": 1,
             "why": "active-backup chỉ dùng một cổng tại một thời điểm, switch không cần biết."
-          }
+          },
+          "tags": "cấu hình bond bonding lacp 802.3ad active backup gộp card mạng 2 nic dự phòng dây",
+          "topics": [
+            "network"
+          ]
         },
         {
           "id": "network-split",
@@ -2837,7 +2883,12 @@
             ],
             "a": 0,
             "why": "Corosync hỗ trợ nhiều link; mất toàn bộ link làm node rớt khỏi cluster."
-          }
+          },
+          "tags": "tách mạng corosync ceph migration management mạng quản trị link1 mtu 9000 network design",
+          "topics": [
+            "network",
+            "cluster"
+          ]
         },
         {
           "id": "sdn-zones",
@@ -3091,7 +3142,11 @@
             ],
             "a": 2,
             "why": "VXLAN đóng gói qua UDP giữa các node nên switch chỉ cần thông IP."
-          }
+          },
+          "tags": "sdn software defined network simple zone vlan zone vxlan evpn vnet subnet nat dhcp mạng riêng",
+          "topics": [
+            "network"
+          ]
         }
       ]
     },
@@ -3387,7 +3442,12 @@
             ],
             "a": 1,
             "why": "pveproxy là web server của GUI; restart nó không ảnh hưởng VM."
-          }
+          },
+          "tags": "thành phần dịch vụ pveproxy pvedaemon pvestatd pve-cluster pmxcfs corosync kiến trúc node gui không vào được",
+          "topics": [
+            "host",
+            "cluster"
+          ]
         },
         {
           "id": "ceph-on-pve",
@@ -3704,7 +3764,12 @@
             ],
             "a": 1,
             "why": "Còn 2 bản ≥ min_size 2 nên vẫn đọc/ghi; Ceph tự phục hồi bản thứ 3."
-          }
+          },
+          "tags": "cài ceph tạo ceph cluster mon mgr osd tạo osd tạo pool ceph pveceph init rbd hyperconverged hci",
+          "topics": [
+            "ceph",
+            "storage"
+          ]
         },
         {
           "id": "storage-types",
@@ -3950,7 +4015,11 @@
             ],
             "a": 2,
             "why": "Ceph RBD dùng chung cho mọi node, node còn sống mở được đĩa."
-          }
+          },
+          "tags": "storage loại lưu trữ local lvm thin zfs ceph rbd nfs pbs thêm storage chọn storage",
+          "topics": [
+            "storage"
+          ]
         },
         {
           "id": "cephfs-mds",
@@ -4193,7 +4262,12 @@
             ],
             "a": 1,
             "why": "MDS chỉ lo metadata; nội dung file ghi trực tiếp vào OSD."
-          }
+          },
+          "tags": "cephfs mds file system iso template backup dùng chung tạo cephfs",
+          "topics": [
+            "ceph",
+            "storage"
+          ]
         }
       ]
     },
@@ -4431,7 +4505,11 @@
             ],
             "a": 1,
             "why": "Prune chỉ xóa chỉ mục snapshot; GC mới xóa các chunk không còn dùng."
-          }
+          },
+          "tags": "backup sao lưu restore khôi phục vzdump pbs proxmox backup server lịch backup retention prune",
+          "topics": [
+            "backup"
+          ]
         },
         {
           "id": "access-rbac",
@@ -4677,7 +4755,11 @@
             ],
             "a": 1,
             "why": "PVEAuditor chỉ cho xem, đủ cho giám sát mà không đổi được gì."
-          }
+          },
+          "tags": "phân quyền user group api token acl role realm tạo user quyền 2fa permission pveum",
+          "topics": [
+            "access"
+          ]
         },
         {
           "id": "firewall-basic",
@@ -4906,7 +4988,12 @@
             ],
             "a": 1,
             "why": "Firewall VM cần bật ở Options và trên từng card mạng."
-          }
+          },
+          "tags": "firewall tường lửa ipset security group chặn port mở port 8006 bật firewall",
+          "topics": [
+            "access",
+            "network"
+          ]
         },
         {
           "id": "failure-drill",
@@ -5231,7 +5318,12 @@
             ],
             "a": 1,
             "why": "Còn 2 bản = min_size nên PG vẫn active, chỉ thiếu bản thứ 3."
-          }
+          },
+          "tags": "diễn tập kiểm thử test ha test ceph tắt 1 node giả lập sự cố failover thử nghiệm",
+          "topics": [
+            "cluster",
+            "ceph"
+          ]
         }
       ]
     }

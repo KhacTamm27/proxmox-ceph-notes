@@ -87,7 +87,7 @@ function guideOutline(md){
 
 // Dựng chỉ mục cho lệnh, case/runbook, script, bài viết và triage; query() trả kết quả đã xếp hạng.
 // TOPICS.branches: chủ đề của từng nhóm lệnh; case/script/bài viết tự khai báo topics. LABELS: tên tiếng Việt.
-function createIndex(engine,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES=[],TOPICS={},LABELS={}}){
+function createIndex(engine,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES=[],TOPICS={},LABELS={},LEARN={modules:[]}}){
   const SIDE={left:'proxmox pve',right:'ceph'},BT=TOPICS.branches||{},LB=LABELS.branches||{},LS=LABELS.subs||{};
   const commands=[];
   Object.entries(DATA).forEach(([side,branches])=>branches.forEach(b=>b.subs.forEach(s=>s.items.forEach(it=>{
@@ -104,7 +104,12 @@ function createIndex(engine,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES=[],TOPICS={},LABEL
   const guides=GUIDES.map((g,index)=>({g,index,topics:g.topics||[],toc:guideOutline(g.md),doc:null}));
   guides.forEach(x=>{x.doc=engine.prepare([[x.g.title,8],[x.g.tags,4],[x.g.summary,3],
     [x.toc.map(t=>t.text).join(' '),2],[(SCOPE[x.g.scope]||'')+' bài viết guide',1],[x.g.md,1]])});
-  const rank=(list,terms)=>list.map(x=>({...x,score:engine.score(x.doc,terms)})).filter(x=>x.score>0)
+  // Bài học tab Triển khai: tiêu đề và tags nặng nhất để câu "việc cần làm" (tạo cluster, cấu hình vlan) ra bài hướng dẫn trước.
+  const lessons=[];(LEARN.modules||[]).forEach((m,mi)=>m.lessons.forEach((l,li)=>lessons.push({l,m,n:`${mi+1}.${li+1}`,index:lessons.length,topics:l.topics||[],doc:engine.prepare([
+    [l.title,9],[l.tags,6],[l.goal,3],[(l.concepts||[]).map(c=>c.t).join(' '),3],[m.title,2],
+    [[(l.concepts||[]).map(c=>c.d).join(' '),(l.steps||[]).map(s=>s.t).join(' '),(l.params||[]).map(p=>p.join(' ')).join(' ')].join(' '),1],
+    [(l.steps||[]).flatMap(s=>s.cmds||[]).join(' ')+' bài học hướng dẫn triển khai lộ trình',1]])})));
+  const rank=(list,terms,min)=>list.map(x=>({...x,score:engine.score(x.doc,terms)})).filter(x=>x.score>(min||0))
     .sort((a,b)=>b.score-a.score||(a.index||0)-(b.index||0));
   // Một lệnh có thể nằm ở nhiều nhóm (B18 gom lại lệnh của nhóm khác): kết quả chỉ hiện một lần, kèm các nhóm còn lại.
   function dedupe(list){
@@ -115,14 +120,17 @@ function createIndex(engine,{DATA,CASES,SCRIPTS,TRIAGE,GUIDES=[],TOPICS={},LABEL
   function query(q,topic){
     const terms=engine.parse(q||''),inTopic=x=>!topic||x.topics.includes(topic);
     if(!terms.length&&topic)  // chỉ chọn chủ đề, chưa gõ gì: liệt kê toàn bộ case/bài viết/script của chủ đề đó
-      return {terms,browse:true,commandHits:[],commands:[],cases:cases.filter(inTopic),scripts:scripts.filter(inTopic),guides:guides.filter(inTopic),triage:[]};
+      return {terms,browse:true,commandHits:[],commands:[],cases:cases.filter(inTopic),scripts:scripts.filter(inTopic),guides:guides.filter(inTopic),lessons:lessons.filter(inTopic),triage:[]};
     const hits=rank(commands.filter(inTopic),terms);
     const triage=terms.length<2?[]:TRIAGE.map(item=>({item,score:engine.triageHits(item.title+' '+item.aliases,terms)}))
       .filter(h=>h.score>=2).sort((a,b)=>b.score-a.score);
     return {terms,commandHits:hits,commands:dedupe(hits),cases:rank(cases.filter(inTopic),terms),
-      scripts:rank(scripts.filter(inTopic),terms),guides:rank(guides.filter(inTopic),terms),triage};
+      scripts:rank(scripts.filter(inTopic),terms),
+      // Bài viết dài: chỉ khớp trong thân Markdown (trọng số 1) thì là nhiễu, cần mỗi ý trung bình chạm trường mạnh hơn.
+      guides:rank(guides.filter(inTopic),terms,terms.length*1.5),
+      lessons:rank(lessons.filter(inTopic),terms,terms.length*1.5),triage};
   }
-  return {commands,cases,scripts,guides,query};
+  return {commands,cases,scripts,guides,lessons,query};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={createSearch,createIndex,guideOutline,N};
